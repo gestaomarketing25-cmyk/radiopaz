@@ -1,0 +1,543 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Rádio Paz FM 98.1</title>
+<meta name="description" content="Rádio Paz FM 98.1 — Planaltina-DF. Ouça ao vivo, veja o que está tocando e a programação do dia.">
+<meta name="theme-color" content="#010B2E">
+<link rel="icon" href="assets/logo.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@75..125,500..900&family=Inter:wght@400;500;600&display=swap">
+<style>
+/* Layout: coluna principal (banner, artistas, programação) + coluna da marca à direita;
+   player fixo no rodapé. No celular tudo vira uma coluna e o contato sobe para o topo. */
+:root{
+  color-scheme: dark;
+  /* paleta extraída da logo Paz FM 98.1 */
+  --navy-950:#010B2E;  /* fundo */
+  --navy-900:#011650;
+  --navy:#012074;      /* azul-marinho do disco */
+  --royal:#1A4FC0;     /* contorno do "PAZ" */
+  --electric:#036FFE;  /* barras laterais */
+  --cyan:#01C8FE;      /* anel e "FM" */
+  --cyan-hi:#4EF7FE;
+  --orange:#FF690F;    /* arco laranja */
+  --amber:#FDA019;
+  --white:#FFFFFF;
+  --ink:#EAF1FF;
+  --muted:#8EA2D6;
+  --line:rgba(1,200,254,.14);
+  --card:#02195C;
+  --card-2:#03206E;
+  --wa:#25D366; --wa-dark:#128C7E;
+
+  --f-display:"Archivo", "Arial Narrow", Arial, sans-serif;
+  --f-body:"Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+
+  --r-lg:22px; --r-md:14px; --r-sm:10px;
+  --player-h:84px;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{margin:0}
+body{
+  background:var(--navy-950);
+  background-image:
+    radial-gradient(900px 500px at 85% -10%, rgba(1,200,254,.16), transparent 60%),
+    radial-gradient(700px 400px at -10% 30%, rgba(3,111,254,.14), transparent 60%);
+  background-attachment:fixed;
+  color:var(--ink); font:15px/1.5 var(--f-body);
+  padding-bottom:calc(var(--player-h) + 24px + env(safe-area-inset-bottom,0px));
+  -webkit-font-smoothing:antialiased;
+}
+img{max-width:100%;display:block}
+a{color:inherit}
+button{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--cyan);outline-offset:3px;border-radius:6px}
+
+.wrap{max-width:1440px;margin:0 auto;
+  padding-left:max(16px, env(safe-area-inset-left,0px));
+  padding-right:max(16px, env(safe-area-inset-right,0px));}
+
+/* ---------- topo (só celular/tablet) ---------- */
+.mbar{display:none;position:sticky;top:env(safe-area-inset-top,0px);z-index:30;
+  background:rgba(1,11,46,.92);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);
+  border-bottom:1px solid var(--line)}
+.mbar .wrap{display:flex;align-items:center;gap:12px;padding-block:10px}
+.mbar img{width:54px;height:auto}
+.mbar .tel{display:flex;flex-direction:column;line-height:1.1;min-width:0}
+.mbar .tel small{font-size:11px;color:var(--muted);letter-spacing:.06em;text-transform:uppercase}
+.mbar .tel a{font:800 18px/1.15 var(--f-display);font-stretch:110%;text-decoration:none;white-space:nowrap}
+.mbar .wa{margin-left:auto}
+
+/* ---------- grade principal ---------- */
+.layout{display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:28px;padding-block:32px}
+.main{display:flex;flex-direction:column;gap:40px;min-width:0}
+.side{display:flex;flex-direction:column;gap:20px;min-width:0}
+
+.h-sec{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin:0 0 18px}
+.h-sec h2{font:800 22px/1.1 var(--f-display);font-stretch:112%;margin:0;letter-spacing:-.01em;text-wrap:balance}
+.h-sec h2 em{font-style:normal;color:var(--cyan)}
+.h-sec .meta{font-size:12px;color:var(--muted);letter-spacing:.04em}
+.chip{display:inline-flex;align-items:center;gap:6px;padding:3px 9px;border-radius:999px;font-size:11px;font-weight:600;letter-spacing:.06em;text-transform:uppercase}
+.chip.ex{background:rgba(253,160,25,.14);color:var(--amber)}
+
+/* ---------- banner ---------- */
+.ad{position:relative;border-radius:var(--r-lg);overflow:hidden;background:var(--card);
+  aspect-ratio:1600/420;max-width:100%;box-shadow:0 24px 60px -30px rgba(1,200,254,.45)}
+.ad .slide{position:absolute;inset:0;opacity:0;transition:opacity .6s ease;pointer-events:none}
+.ad .slide.on{opacity:1;pointer-events:auto}
+.ad .slide a,.ad picture,.ad img{display:block;width:100%;height:100%}
+.ad img{object-fit:cover}
+.ad .tag{position:absolute;left:14px;top:12px;z-index:2;font-size:10px;letter-spacing:.14em;text-transform:uppercase;
+  background:rgba(1,11,46,.55);color:#fff;padding:3px 8px;border-radius:6px}
+.ad .dots{position:absolute;right:16px;bottom:14px;z-index:2;display:flex;gap:6px}
+.ad .dots button{width:8px;height:8px;border-radius:99px;border:0;padding:0;background:rgba(255,255,255,.45);cursor:pointer;transition:width .3s}
+.ad .dots button[aria-current="true"]{width:26px;background:#fff}
+.ad-empty{display:grid;place-items:center;height:100%;color:var(--muted);font-size:14px}
+
+/* ---------- artistas ---------- */
+.artists{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:18px;list-style:none;margin:0;padding:0}
+.artist{text-align:center;min-width:0}
+.artist .ph{position:relative;aspect-ratio:1;border-radius:50%;padding:3px;
+  background:conic-gradient(from 200deg,var(--cyan),var(--electric),var(--orange),var(--amber),var(--cyan))}
+.artist .ph img,.artist .ph .mono{width:100%;height:100%;border-radius:50%;object-fit:cover;background:var(--navy);border:3px solid var(--navy-950)}
+.artist .mono{display:grid;place-items:center;font:900 28px var(--f-display);color:var(--cyan)}
+.artist .rk{position:absolute;right:2%;bottom:4%;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;
+  font:900 14px var(--f-display);background:var(--amber);color:var(--navy);border:3px solid var(--navy-950)}
+.artist:first-child .rk{background:var(--orange);color:#fff}
+.artist b{display:block;margin-top:10px;font:700 14px/1.25 var(--f-display);font-stretch:105%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.artist span{font-size:12px;color:var(--muted)}
+
+/* ---------- programação ---------- */
+.sched{border-radius:var(--r-lg);background:linear-gradient(180deg,var(--card),rgba(2,25,92,.55));border:1px solid var(--line);overflow:hidden}
+.sched-head,.prog{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr) 130px;align-items:center;gap:16px;padding:14px 22px}
+.sched-head{font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);border-bottom:1px solid var(--line)}
+.sched-head span:last-child,.prog .hr{text-align:right}
+.prog{position:relative;border-bottom:1px solid var(--line)}
+.prog:last-child{border-bottom:0}
+.prog .who{display:flex;align-items:center;gap:14px;min-width:0}
+.prog .thumb{flex:0 0 52px;height:52px;border-radius:12px;display:grid;place-items:center;font:900 17px var(--f-display);color:#fff;
+  background:linear-gradient(135deg,var(--royal),var(--electric))}
+.prog .thumb img{width:100%;height:100%;object-fit:cover;border-radius:12px}
+.prog .ttl{min-width:0}
+.prog .lbl{font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+.prog h3{margin:2px 0 0;font:700 17px/1.2 var(--f-display);font-stretch:108%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.prog .host{font-size:12.5px;color:var(--muted)}
+.prog .gen{color:#C8D5F5;font-size:14px}
+.prog .hr{font:700 16px var(--f-display);font-variant-numeric:tabular-nums;font-stretch:100%}
+.prog .hr small{display:block;font:500 12px var(--f-body);color:var(--muted)}
+.prog.now{background:linear-gradient(90deg,rgba(1,200,254,.16),rgba(1,200,254,0) 70%)}
+.prog.now .thumb{background:linear-gradient(135deg,var(--orange),var(--amber))}
+.prog.now .lbl{color:var(--cyan);font-weight:600}
+.prog.now .lbl::before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:#FF3B3B;margin-right:7px;vertical-align:1px;animation:pulse 1.6s infinite}
+.prog.now .bar{position:absolute;left:0;bottom:0;height:3px;background:linear-gradient(90deg,var(--cyan),var(--electric))}
+.prog.prev{opacity:.62}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.25}}
+
+/* ---------- coluna da marca ---------- */
+.brand{border-radius:var(--r-lg);background:linear-gradient(180deg,#03237A,var(--card) 60%);border:1px solid var(--line);padding:26px 24px 24px;display:flex;flex-direction:column;align-items:center;gap:18px;text-align:center}
+.brand img{width:210px}
+.brand .loc{font-size:12px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted);margin-top:-8px}
+.studio{width:100%;border-radius:var(--r-md);background:var(--navy-950);border:1px solid var(--line);padding:16px}
+.studio small{display:block;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+.studio .num{display:block;margin:4px 0 14px;font:900 28px/1.1 var(--f-display);font-stretch:112%;text-decoration:none;letter-spacing:-.01em;font-variant-numeric:tabular-nums}
+.copy{background:none;border:0;color:var(--cyan);font-size:12px;cursor:pointer;padding:0;margin-left:6px}
+
+.wa{display:inline-flex;align-items:center;justify-content:center;gap:10px;white-space:nowrap;background:var(--wa);color:#fff;text-decoration:none;
+  font:800 15px var(--f-display);font-stretch:105%;padding:13px 18px;border-radius:999px;box-shadow:0 10px 24px -10px rgba(37,211,102,.8);transition:transform .15s, background .15s}
+.wa:hover{background:#1EBE5A;transform:translateY(-1px)}
+.wa svg{width:20px;height:20px;flex:none}
+.studio .wa{width:100%}
+.mbar .wa{padding:9px 14px;font-size:13px;flex:none}
+
+.top{border-radius:var(--r-lg);background:var(--card);border:1px solid var(--line);padding:22px}
+.top ol{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
+.song{display:grid;grid-template-columns:26px 54px minmax(0,1fr);align-items:center;gap:12px;padding:6px;border-radius:12px}
+.song:hover{background:rgba(255,255,255,.04)}
+.song .n{font:900 18px var(--f-display);color:var(--muted);text-align:center;font-variant-numeric:tabular-nums}
+.song:nth-child(-n+3) .n{color:var(--amber)}
+.song .cv{width:54px;height:54px;border-radius:10px;object-fit:cover;background:var(--navy)}
+.song b{display:block;font:700 15px/1.2 var(--f-display);font-stretch:104%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.song span{display:block;font-size:13px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+/* ---------- player ---------- */
+.player{position:fixed;left:0;right:0;bottom:0;z-index:40;pointer-events:none;
+  padding:0 max(12px,env(safe-area-inset-right,0px)) calc(14px + env(safe-area-inset-bottom,0px)) max(12px,env(safe-area-inset-left,0px))}
+.pl{pointer-events:auto;max-width:1040px;margin:0 auto;height:var(--player-h);display:grid;
+  grid-template-columns:minmax(0,1.2fr) auto minmax(0,1.3fr) auto;align-items:center;gap:22px;padding:0 18px 0 12px;
+  background:rgba(3,22,84,.92);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border:1px solid rgba(1,200,254,.25);
+  border-radius:20px;box-shadow:0 20px 50px -20px rgba(0,0,0,.7)}
+.np{display:flex;align-items:center;gap:12px;min-width:0}
+.np .cover{width:60px;height:60px;border-radius:12px;object-fit:cover;background:var(--navy);flex:none}
+.np .t{min-width:0}
+.np b{display:block;font:800 15px/1.2 var(--f-display);font-stretch:105%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.np span{display:block;font-size:13px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ctrl{display:flex;align-items:center;gap:14px}
+.live{font-size:10.5px;font-weight:700;letter-spacing:.14em;color:#fff;background:#E3262B;padding:4px 8px;border-radius:6px}
+.live.off{background:transparent;color:var(--muted);border:1px solid var(--line)}
+.play{width:54px;height:54px;border-radius:50%;border:0;cursor:pointer;display:grid;place-items:center;
+  background:linear-gradient(135deg,var(--orange),var(--amber));color:#fff;box-shadow:0 8px 22px -8px rgba(255,105,15,.9);transition:transform .15s}
+.play:hover{transform:scale(1.05)}
+.play svg{width:22px;height:22px}
+.play .i-pause,.play .spin{display:none}
+.player.playing .play .i-play{display:none}
+.player.playing .play .i-pause{display:block}
+.player.loading .play .i-play,.player.loading .play .i-pause{display:none}
+.player.loading .play .spin{display:block;width:22px;height:22px;border:3px solid rgba(255,255,255,.4);border-top-color:#fff;border-radius:50%;animation:spin .8s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.wave{display:flex;align-items:center;gap:3px;height:40px;min-width:0;overflow:hidden}
+.wave i{flex:1 1 0;min-width:2px;max-width:4px;height:20%;border-radius:2px;background:linear-gradient(180deg,var(--cyan),var(--electric));transition:height .12s}
+.right{display:flex;align-items:center;gap:14px}
+.time{font:600 13px var(--f-body);font-variant-numeric:tabular-nums;color:var(--muted);min-width:44px;text-align:right}
+.vol{display:flex;align-items:center;gap:8px;color:var(--muted)}
+.vol button{background:none;border:0;cursor:pointer;color:var(--muted);padding:4px;display:grid}
+.vol input{width:84px;accent-color:var(--cyan)}
+.toast{position:fixed;left:50%;bottom:calc(var(--player-h) + 30px);transform:translateX(-50%);background:#fff;color:var(--navy);padding:10px 16px;border-radius:10px;font-weight:600;font-size:13px;z-index:50;box-shadow:0 10px 30px rgba(0,0,0,.4)}
+
+footer{color:var(--muted);font-size:12px;padding-block:8px 24px;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+footer a{color:var(--muted)}
+
+/* ---------- responsivo ---------- */
+@media (max-width:1180px){
+  .layout{grid-template-columns:minmax(0,1fr) 300px}
+  .artists{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .vol{display:none}
+}
+@media (max-width:900px){
+  .mbar{display:block}
+  body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:31;background:var(--navy-950)}
+  .layout{grid-template-columns:minmax(0,1fr);padding-block:20px;gap:36px}
+  .brand{display:none}
+  .ad{aspect-ratio:1/1;max-width:560px;width:100%;margin-inline:auto}
+  .pl{grid-template-columns:minmax(0,1fr) auto;gap:12px}
+  .wave,.right{display:none}
+  :root{--player-h:76px}
+  .np .cover{width:52px;height:52px}
+}
+@media (max-width:560px){
+  .artists{display:flex;overflow-x:auto;gap:14px;scroll-snap-type:x mandatory;padding-bottom:6px;margin-inline:-4px;padding-inline:4px}
+  .artist{flex:0 0 104px;scroll-snap-align:start}
+  .sched-head{display:none}
+  .prog{grid-template-columns:minmax(0,1fr) auto;padding:14px 16px;row-gap:4px}
+  .prog .gen{grid-column:1;grid-row:2;font-size:12.5px;padding-left:66px;color:var(--muted)}
+  .prog .hr{grid-column:2;grid-row:1 / span 2}
+  .mbar .tel a{font-size:16px}
+  .h-sec .meta{display:none}
+  .mbar .tel small{display:none}
+  .mbar img{width:46px}
+  .ctrl .live{display:none}
+}
+@media (max-width:359px){ .mbar .wa span{display:none} .mbar .wa{padding:10px} }
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<!-- topo do celular: número da rádio e WhatsApp sempre visíveis -->
+<header class="mbar" aria-label="Contato">
+  <div class="wrap">
+    <img src="assets/logo.png" alt="Rádio Paz FM 98.1">
+    <div class="tel"><small>Ligue no estúdio</small><a class="js-phone" href="#">(61) 99999-0981</a></div>
+    <a class="wa js-wa" href="#" target="_blank" rel="noopener">
+      <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M17.5 14.4c-.3-.1-1.8-.9-2-1-.3-.1-.5-.1-.7.1-.2.3-.8 1-.9 1.2-.2.2-.3.2-.6.1-.3-.1-1.3-.5-2.4-1.5-.9-.8-1.5-1.8-1.7-2.1-.2-.3 0-.5.1-.6l.4-.5c.2-.2.2-.3.3-.5.1-.2 0-.4 0-.5l-.9-2.2c-.2-.6-.5-.5-.7-.5h-.6c-.2 0-.5.1-.8.4-.3.3-1 1-1 2.5s1.1 2.9 1.2 3.1c.1.2 2.1 3.2 5.1 4.5.7.3 1.3.5 1.7.6.7.2 1.4.2 1.9.1.6-.1 1.8-.7 2-1.4.2-.7.2-1.3.2-1.4-.1-.1-.3-.2-.6-.3M12 21.8c-1.8 0-3.5-.5-5-1.4l-.4-.2-3.7 1 1-3.6-.2-.4C2.7 15.6 2.2 13.8 2.2 12 2.2 6.6 6.6 2.2 12 2.2c2.6 0 5.1 1 6.9 2.9 1.8 1.8 2.9 4.3 2.9 6.9 0 5.4-4.4 9.8-9.8 9.8M20.3 3.7C18.1 1.5 15.1.3 12 .3 5.5.3.3 5.5.3 12c0 2.1.5 4.1 1.6 5.9L.2 23.8l6.1-1.6c1.7.9 3.7 1.4 5.6 1.4 6.5 0 11.7-5.2 11.7-11.7 0-3.1-1.2-6.1-3.4-8.2"/></svg>
+      <span>Fale conosco</span>
+    </a>
+  </div>
+</header>
+
+<div class="wrap">
+  <div class="layout">
+    <main class="main">
+
+      <section aria-label="Anunciantes">
+        <div class="ad" id="ad"><span class="tag">Publicidade</span><div class="dots" id="adDots"></div></div>
+      </section>
+
+      <section aria-labelledby="h-art">
+        <div class="h-sec"><h2 id="h-art">Artistas <em>populares</em></h2><span class="meta" id="artMeta">mais tocados nos últimos 7 dias</span></div>
+        <ol class="artists" id="artists"></ol>
+      </section>
+
+      <section aria-labelledby="h-prog">
+        <div class="h-sec"><h2 id="h-prog">Programação</h2><span class="meta" id="progDay"></span></div>
+        <div class="sched">
+          <div class="sched-head" aria-hidden="true"><span>Programa</span><span>Gênero</span><span>Horário</span></div>
+          <div id="progs"></div>
+        </div>
+      </section>
+    </main>
+
+    <aside class="side">
+      <div class="brand">
+        <img src="assets/logo.png" alt="Rádio Paz FM 98.1" width="210" height="166">
+        <div class="loc">Planaltina · DF</div>
+        <div class="studio">
+          <small>Ligue no estúdio</small>
+          <a class="num js-phone" href="#">(61) 99999-0981</a>
+          <a class="wa js-wa" href="#" target="_blank" rel="noopener">
+            <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M17.5 14.4c-.3-.1-1.8-.9-2-1-.3-.1-.5-.1-.7.1-.2.3-.8 1-.9 1.2-.2.2-.3.2-.6.1-.3-.1-1.3-.5-2.4-1.5-.9-.8-1.5-1.8-1.7-2.1-.2-.3 0-.5.1-.6l.4-.5c.2-.2.2-.3.3-.5.1-.2 0-.4 0-.5l-.9-2.2c-.2-.6-.5-.5-.7-.5h-.6c-.2 0-.5.1-.8.4-.3.3-1 1-1 2.5s1.1 2.9 1.2 3.1c.1.2 2.1 3.2 5.1 4.5.7.3 1.3.5 1.7.6.7.2 1.4.2 1.9.1.6-.1 1.8-.7 2-1.4.2-.7.2-1.3.2-1.4-.1-.1-.3-.2-.6-.3M12 21.8c-1.8 0-3.5-.5-5-1.4l-.4-.2-3.7 1 1-3.6-.2-.4C2.7 15.6 2.2 13.8 2.2 12 2.2 6.6 6.6 2.2 12 2.2c2.6 0 5.1 1 6.9 2.9 1.8 1.8 2.9 4.3 2.9 6.9 0 5.4-4.4 9.8-9.8 9.8M20.3 3.7C18.1 1.5 15.1.3 12 .3 5.5.3.3 5.5.3 12c0 2.1.5 4.1 1.6 5.9L.2 23.8l6.1-1.6c1.7.9 3.7 1.4 5.6 1.4 6.5 0 11.7-5.2 11.7-11.7 0-3.1-1.2-6.1-3.4-8.2"/></svg>
+            Fale conosco no WhatsApp
+          </a>
+        </div>
+      </div>
+
+      <section class="top" aria-labelledby="h-top">
+        <div class="h-sec"><h2 id="h-top">Mais <em>pedidas</em></h2><span id="topTag"></span></div>
+        <ol id="topSongs"></ol>
+      </section>
+    </aside>
+  </div>
+
+  <footer><span>© <span id="yr"></span> Rádio Paz FM 98.1 · Planaltina-DF</span><a href="admin.html">Área do administrador</a></footer>
+</div>
+
+<!-- player ao vivo -->
+<div class="player" id="player">
+  <div class="pl">
+    <div class="np">
+      <img class="cover" id="npCover" src="assets/logo.png" alt="">
+      <div class="t"><b id="npTitle">Rádio Paz FM 98.1</b><span id="npArtist">Toque play para ouvir ao vivo</span></div>
+    </div>
+    <div class="ctrl">
+      <span class="live off" id="liveTag">AO VIVO</span>
+      <button class="play" id="playBtn" aria-label="Ouvir ao vivo">
+        <svg class="i-play" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.4-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z"/></svg>
+        <svg class="i-pause" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="5" width="4" height="14" rx="1.2"/><rect x="14" y="5" width="4" height="14" rx="1.2"/></svg>
+        <span class="spin" aria-hidden="true"></span>
+      </button>
+    </div>
+    <div class="wave" id="wave" aria-hidden="true"></div>
+    <div class="right">
+      <div class="vol">
+        <button id="muteBtn" aria-label="Silenciar"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M11 5 6 9H3v6h3l5 4V5z" fill="currentColor" stroke="none"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></svg></button>
+        <input type="range" id="vol" min="0" max="1" step="0.01" value="1" aria-label="Volume">
+      </div>
+      <span class="time" id="elapsed">00:00</span>
+    </div>
+  </div>
+</div>
+
+<script src="assets/core.js"></script>
+<script>
+(function(){
+  'use strict';
+  const { Store, DAY_NAMES, brasiliaNow, scheduleWindow, mountFromUrl, parseStreamTitle, lookupCover, ranking } = RadioPaz;
+  const $ = (s, r=document) => r.querySelector(s);
+  const esc = (s) => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const isMobile = () => matchMedia('(max-width:900px)').matches;
+  const cfg = Store.config();
+  $('#yr').textContent = new Date().getFullYear();
+
+  /* ---------- contato ---------- */
+  document.querySelectorAll('.js-phone').forEach(a => { a.textContent = cfg.phoneDisplay; a.href = 'tel:+' + cfg.phoneDisplay.replace(/\D/g,'').replace(/^(?!55)/,'55'); });
+  document.querySelectorAll('.js-wa').forEach(a => { a.href = 'https://wa.me/' + cfg.whatsapp + '?text=' + encodeURIComponent(cfg.whatsappMsg); });
+
+  /* ---------- banners: versão desktop e mobile + contagem de cliques ---------- */
+  const ad = $('#ad'), dots = $('#adDots');
+  let banners = [], slideIdx = 0, slideTimer = null;
+  function renderBanners(){
+    banners = Store.banners().filter(b => b.active && (b.desktop || b.mobile));
+    ad.querySelectorAll('.slide,.ad-empty').forEach(n => n.remove());
+    dots.innerHTML = '';
+    if (!banners.length){ ad.insertAdjacentHTML('beforeend','<div class="ad-empty">Espaço para anunciante</div>'); return; }
+    banners.forEach((b, i) => {
+      const el = document.createElement('div');
+      el.className = 'slide';
+      el.innerHTML = `<a href="${esc(b.link || '#')}" target="_blank" rel="noopener sponsored" data-id="${esc(b.id)}" aria-label="${esc(b.name)}">
+        <picture>
+          <source media="(max-width:900px)" srcset="${esc(b.mobile || b.desktop)}">
+          <img src="${esc(b.desktop || b.mobile)}" alt="${esc(b.name)}" loading="${i ? 'lazy' : 'eager'}">
+        </picture></a>`;
+      el.querySelector('a').addEventListener('click', () => Store.track(b.id, 'click', isMobile() ? 'mobile' : 'desktop'));
+      ad.insertBefore(el, dots);
+      if (banners.length > 1){
+        const d = document.createElement('button');
+        d.setAttribute('aria-label', 'Anúncio ' + (i+1));
+        d.addEventListener('click', () => { show(i); restart(); });
+        dots.appendChild(d);
+      }
+    });
+    show(0); restart();
+  }
+  const seen = new Set();
+  function show(i){
+    slideIdx = (i + banners.length) % banners.length;
+    ad.querySelectorAll('.slide').forEach((s, k) => s.classList.toggle('on', k === slideIdx));
+    dots.querySelectorAll('button').forEach((d, k) => d.setAttribute('aria-current', k === slideIdx));
+    const b = banners[slideIdx], key = b.id + (isMobile() ? 'm' : 'd');
+    if (!seen.has(key) && !document.hidden){ seen.add(key); Store.track(b.id, 'view', isMobile() ? 'mobile' : 'desktop'); }
+  }
+  function restart(){ clearInterval(slideTimer); if (banners.length > 1) slideTimer = setInterval(() => show(slideIdx + 1), 7000); }
+  renderBanners();
+
+  /* ---------- programação: anterior / no ar / a seguir ---------- */
+  const initials = (t) => t.replace(/·.*/, '').split(/\s+/).filter(w => w.length > 2 || /\d/.test(w)).slice(0,2).map(w => w[0]).join('').toUpperCase();
+  function renderSchedule(){
+    const w = scheduleWindow(Store.schedule());
+    const now = brasiliaNow();
+    $('#progDay').textContent = DAY_NAMES[now.getDay()] + ', ' + now.toLocaleDateString('pt-BR', { day:'2-digit', month:'long' });
+    if (!w){ $('#progs').innerHTML = '<div class="prog"><span>Programação em atualização.</span></div>'; return; }
+    const row = (p, cls, label) => `
+      <div class="prog ${cls}">
+        <div class="who">
+          <div class="thumb">${p.image ? `<img src="${esc(p.image)}" alt="">` : esc(initials(p.title))}</div>
+          <div class="ttl"><div class="lbl">${label}${p.day !== now.getDay() ? ' · ' + DAY_NAMES[p.day] : ''}</div>
+            <h3>${esc(p.title)}</h3>${p.host ? `<div class="host">com ${esc(p.host)}</div>` : ''}</div>
+        </div>
+        <div class="gen">${esc(p.genre || '')}</div>
+        <div class="hr">${p.start.replace(':00','h').replace(/:(\d\d)/,'h$1')}<small>até ${p.end === '24:00' ? '00h' : p.end.replace(':00','h')}</small></div>
+        ${cls === 'now' ? `<span class="bar" style="width:${(w.progress*100).toFixed(1)}%"></span>` : ''}
+      </div>`;
+    $('#progs').innerHTML = row(w.prev,'prev','Antes') + row(w.current,'now','No ar agora') + row(w.next,'next','A seguir');
+  }
+  renderSchedule();
+  setInterval(renderSchedule, 30000);
+
+  /* ---------- rankings alimentados pelos metadados ---------- */
+  const SAMPLE = [
+    ['Ana Castela','Nosso Quadro',9],['Henrique & Juliano','Traumatizei',8],['Gusttavo Lima','Desejo Imortal',7],
+    ['Marília Mendonça','Leão',6],['Jorge & Mateus','Sosseguei',5],['Luan Santana','Meia Noite (Você Tem Meu Whatsapp)',4]
+  ];
+  let usingSample = false;
+  function data(){
+    const r = ranking(Store.plays(), 7);
+    usingSample = r.songs.length < 4;
+    if (!usingSample) return r;
+    return {
+      songs: SAMPLE.map(([artist,title,n]) => ({ artist, title, n, cover: coverMem[artist+'|'+title] })),
+      artists: SAMPLE.map(([name,title,n]) => ({ name, n, cover: coverMem[name+'|'+title] }))
+    };
+  }
+  const coverMem = {};
+  async function fillSampleCovers(){
+    for (const [a,t] of SAMPLE){ const r = await lookupCover(a,t); if (r) coverMem[a+'|'+t] = r.cover; }
+    renderRanks();
+  }
+  const mono = (n) => esc(n.split(/\s+|&/).filter(Boolean).slice(0,2).map(w=>w[0]).join('').toUpperCase());
+  function renderRanks(){
+    const { songs, artists } = data();
+    const photos = Store.artistPhotos();
+    $('#artists').innerHTML = artists.slice(0,6).map((a,i) => {
+      const img = photos[a.name.toLowerCase()] || a.cover;
+      return `<li class="artist"><div class="ph">${img ? `<img src="${esc(img)}" alt="" loading="lazy">` : `<div class="mono">${mono(a.name)}</div>`}<span class="rk">${i+1}</span></div>
+        <b title="${esc(a.name)}">${esc(a.name)}</b><span>${a.n} ${a.n === 1 ? 'execução' : 'execuções'}</span></li>`;
+    }).join('');
+    $('#topSongs').innerHTML = songs.slice(0,5).map((s,i) => `
+      <li class="song"><span class="n">${i+1}</span>
+        <img class="cv" src="${esc(s.cover || 'assets/logo.png')}" alt="" loading="lazy">
+        <div style="min-width:0"><b title="${esc(s.title)}">${esc(s.title)}</b><span>${esc(s.artist)}</span></div></li>`).join('');
+    $('#topTag').innerHTML = usingSample ? '<span class="chip ex" title="Some quando a rádio acumular execuções reais">exemplo</span>' : '<span class="meta">7 dias</span>';
+  }
+  renderRanks();
+  fillSampleCovers();
+
+  /* ---------- player ao vivo (Zeno) ---------- */
+  const player = $('#player'), btn = $('#playBtn'), liveTag = $('#liveTag');
+  const wave = $('#wave');
+  for (let i = 0; i < 56; i++) wave.appendChild(document.createElement('i'));
+  const bars = [...wave.children];
+  let audio = null, startedAt = 0, retry = 0;
+
+  function toast(msg){ const t = document.createElement('div'); t.className='toast'; t.textContent = msg; document.body.appendChild(t); setTimeout(()=>t.remove(), 3500); }
+
+  function play(){
+    if (!cfg.streamUrl){ toast('Stream ainda não configurado. Cole o link da Zeno no painel do administrador.'); return; }
+    stop(true);
+    audio = new Audio();
+    audio.preload = 'none';
+    audio.volume = +$('#vol').value;
+    // cache-buster: sempre conecta no ponto ao vivo, sem tocar trecho antigo em buffer
+    audio.src = cfg.streamUrl + (cfg.streamUrl.includes('?') ? '&' : '?') + 'nocache=' + Date.now();
+    player.classList.add('loading');
+    audio.addEventListener('playing', () => { player.classList.remove('loading'); player.classList.add('playing'); liveTag.classList.remove('off'); retry = 0; if (!startedAt) startedAt = Date.now(); if (!animating) animate(); });
+    audio.addEventListener('waiting', () => player.classList.add('loading'));
+    audio.addEventListener('error', reconnect);
+    audio.addEventListener('stalled', reconnect);
+    audio.play().catch(err => { player.classList.remove('loading'); if (err.name !== 'AbortError') toast('Toque play novamente para ouvir.'); });
+    btn.setAttribute('aria-label','Pausar');
+  }
+  function stop(silent){
+    if (audio){ audio.pause(); audio.removeAttribute('src'); audio.load(); audio = null; }
+    player.classList.remove('playing','loading'); liveTag.classList.add('off');
+    bars.forEach(b => b.style.height = '20%');
+    if (!silent){ startedAt = 0; $('#elapsed').textContent = '00:00'; }
+    btn.setAttribute('aria-label','Ouvir ao vivo');
+  }
+  function reconnect(){
+    if (!audio) return;
+    if (retry++ > 5){ stop(); toast('Sinal instável. Tente novamente em instantes.'); return; }
+    setTimeout(() => { if (audio) play(); }, Math.min(8000, 800 * retry));
+  }
+  btn.addEventListener('click', () => player.classList.contains('playing') || player.classList.contains('loading') ? stop() : play());
+  $('#vol').addEventListener('input', e => { if (audio) audio.volume = +e.target.value; });
+  $('#muteBtn').addEventListener('click', () => { const v = $('#vol'); v.value = +v.value ? 0 : 1; v.dispatchEvent(new Event('input')); });
+
+  // ao voltar de segundo plano, reconecta para não ficar atrasado em relação ao ar
+  document.addEventListener('visibilitychange', () => {
+    if (!document.hidden && audio && audio.buffered.length && audio.buffered.end(0) - audio.currentTime > 4) play();
+  });
+
+  let animating = false;
+  function animate(){
+    if (!player.classList.contains('playing')) { animating = false; return; }
+    animating = true;
+    const t = performance.now() / 1000;
+    bars.forEach((b, i) => {
+      const v = 0.25 + 0.75 * Math.abs(Math.sin(t * 2.3 + i * 0.55) * Math.cos(t * 1.1 + i * 0.21));
+      b.style.height = (v * 100).toFixed(0) + '%';
+    });
+    if (startedAt){
+      const s = Math.floor((Date.now() - startedAt) / 1000);
+      const h = Math.floor(s/3600), m = Math.floor(s%3600/60), ss = s%60;
+      $('#elapsed').textContent = (h ? h + ':' : '') + String(m).padStart(2,'0') + ':' + String(ss).padStart(2,'0');
+    }
+    setTimeout(() => requestAnimationFrame(animate), 110);
+  }
+
+  /* ---------- metadados em tempo real ---------- */
+  let lastKey = '';
+  async function onTrack(raw){
+    const t = parseStreamTitle(raw); if (!t) return;
+    const key = (t.artist + '|' + t.title).toLowerCase();
+    if (key === lastKey) return; lastKey = key;
+    $('#npTitle').textContent = t.title || 'Rádio Paz FM 98.1';
+    $('#npArtist').textContent = t.artist || 'Ao vivo';
+    $('#npCover').src = 'assets/logo.png';
+    const info = await lookupCover(t.artist, t.title);
+    if (key !== lastKey) return;
+    const cover = info && info.cover;
+    if (cover) $('#npCover').src = cover;
+    // vinhetas, comerciais e falas sem artista não entram no ranking
+    if (t.artist && !/paz\s*fm|vinheta|comercial|intervalo/i.test(raw)) { Store.recordPlay({ artist: t.artist, title: t.title, cover }); renderRanks(); }
+    if ('mediaSession' in navigator){
+      navigator.mediaSession.metadata = new MediaMetadata({ title: t.title, artist: t.artist || 'Rádio Paz FM 98.1', album: 'Rádio Paz FM 98.1 · Ao vivo',
+        artwork: [{ src: cover || new URL('assets/logo.png', location.href).href, sizes: '600x600' }] });
+    }
+  }
+  function connectMeta(){
+    const mount = mountFromUrl(cfg.streamUrl);
+    if (!mount || !window.EventSource) return;
+    const es = new EventSource('https://api.zeno.fm/mounts/metadata/subscribe/' + mount);
+    es.onmessage = (e) => { try { const d = JSON.parse(e.data); onTrack(d.streamTitle || d.title || ''); } catch(_) { onTrack(e.data); } };
+    es.onerror = () => { es.close(); setTimeout(connectMeta, 10000); };
+  }
+  connectMeta();
+  if ('mediaSession' in navigator){
+    navigator.mediaSession.setActionHandler('play', play);
+    navigator.mediaSession.setActionHandler('pause', () => stop());
+  }
+
+  // painel aberto em outra aba: aplica alterações na hora
+  addEventListener('storage', (e) => {
+    if (!e.key || !e.key.startsWith('radiopaz:')) return;
+    if (/banners$/.test(e.key)) renderBanners();
+    if (/schedule$/.test(e.key)) renderSchedule();
+    if (/config$/.test(e.key)) location.reload();
+  });
+})();
+</script>
+</body>
+</html>

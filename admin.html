@@ -1,0 +1,528 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Painel Rádio Paz</title>
+<meta name="robots" content="noindex">
+<link rel="icon" href="assets/logo.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@75..125,500..900&family=Inter:wght@400;500;600;700&display=swap">
+<style>
+/* Layout: barra lateral azul-marinho com a marca + área de trabalho clara.
+   No celular a barra vira abas horizontais no topo. */
+:root{
+  color-scheme: light;
+  --navy-950:#010B2E; --navy:#012074; --royal:#1A4FC0; --electric:#036FFE; --cyan:#01C8FE;
+  --orange:#FF690F; --amber:#FDA019; --wa:#25D366;
+  --bg:#F2F5FC; --surface:#FFFFFF; --ink:#0B1A45; --muted:#5D6B93; --line:#DCE3F3; --soft:#EAF0FD;
+  --ok:#14A44D; --bad:#D93025;
+  --f-display:"Archivo","Arial Narrow",Arial,sans-serif;
+  --f-body:"Inter",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{margin:0;height:100%}
+body{background:var(--bg);color:var(--ink);font:14px/1.5 var(--f-body);-webkit-font-smoothing:antialiased}
+button,input,select{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--electric);outline-offset:2px}
+img{max-width:100%;display:block}
+
+/* login */
+.login{min-height:100%;display:grid;place-items:center;padding:24px max(16px,env(safe-area-inset-right,0px)) 24px max(16px,env(safe-area-inset-left,0px));
+  background:radial-gradient(600px 400px at 70% 0%,rgba(1,200,254,.25),transparent 60%),var(--navy-950)}
+.login form{width:100%;max-width:360px;background:#fff;border-radius:20px;padding:28px;display:flex;flex-direction:column;gap:14px;text-align:center}
+.login img{width:150px;margin:0 auto 4px}
+.login h1{font:800 20px var(--f-display);font-stretch:110%;margin:0}
+.login p{margin:0;color:var(--muted);font-size:13px}
+.login .err{color:var(--bad);font-size:13px;min-height:1.2em}
+
+/* shell */
+.app{display:grid;grid-template-columns:240px minmax(0,1fr);min-height:100%}
+.nav{background:var(--navy-950);color:#C9D6F7;padding:22px 14px;display:flex;flex-direction:column;gap:4px;position:sticky;top:0;height:100vh}
+.nav .logo{display:flex;align-items:center;gap:10px;padding:0 8px 18px;margin-bottom:8px;border-bottom:1px solid rgba(255,255,255,.08)}
+.nav .logo img{width:52px}
+.nav .logo b{font:800 15px/1.1 var(--f-display);color:#fff;font-stretch:108%}
+.nav .logo small{display:block;font-size:11px;color:#8EA2D6}
+.nav button{display:flex;align-items:center;gap:10px;width:100%;text-align:left;background:none;border:0;padding:10px 12px;border-radius:10px;cursor:pointer;color:inherit;font-weight:500}
+.nav button svg{width:18px;height:18px;flex:none;opacity:.8}
+.nav button:hover{background:rgba(255,255,255,.06)}
+.nav button[aria-current="page"]{background:linear-gradient(90deg,rgba(1,200,254,.22),rgba(1,200,254,.06));color:#fff}
+.nav .sp{flex:1}
+.nav a{color:#8EA2D6;font-size:13px;padding:8px 12px;text-decoration:none}
+.nav a:hover{color:#fff}
+
+.work{min-width:0;padding:28px max(16px,env(safe-area-inset-right,0px)) 60px 32px}
+.head{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:22px}
+.head h1{font:800 26px/1.1 var(--f-display);font-stretch:110%;margin:0;letter-spacing:-.01em}
+.head p{margin:4px 0 0;color:var(--muted)}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+
+.btn{display:inline-flex;align-items:center;gap:8px;border:1px solid var(--line);background:#fff;padding:9px 14px;border-radius:10px;cursor:pointer;font-weight:600;font-size:13px;white-space:nowrap}
+.btn:hover{border-color:#B8C5E6}
+.btn.pri{background:var(--electric);border-color:var(--electric);color:#fff}
+.btn.pri:hover{background:#0262E0}
+.btn.ghost{background:transparent;border-color:transparent;color:var(--muted)}
+.btn.danger{color:var(--bad)}
+.btn.sm{padding:6px 10px;font-size:12px}
+.btn svg{width:16px;height:16px}
+
+.card{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:20px}
+.card h2{font:700 16px var(--f-display);font-stretch:106%;margin:0 0 14px}
+.grid{display:grid;gap:16px;grid-template-columns:minmax(0,1fr)}
+
+/* KPIs */
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-bottom:16px}
+.kpi{background:#fff;border:1px solid var(--line);border-radius:14px;padding:16px 18px}
+.kpi small{display:block;color:var(--muted);font-size:12px;font-weight:500}
+.kpi b{display:block;font:800 30px/1.2 var(--f-display);font-variant-numeric:tabular-nums;margin-top:4px}
+.kpi span{font-size:12px;color:var(--muted)}
+.kpi.hi{background:var(--navy);border-color:var(--navy);color:#fff}
+.kpi.hi small,.kpi.hi span{color:#9FB4EA}
+
+.seg{display:inline-flex;background:#fff;border:1px solid var(--line);border-radius:10px;padding:3px}
+.seg button{border:0;background:none;padding:6px 12px;border-radius:7px;cursor:pointer;font-weight:600;font-size:12.5px;color:var(--muted)}
+.seg button[aria-pressed="true"]{background:var(--soft);color:var(--navy)}
+
+.notice{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap;background:#FFF6E8;border:1px solid #F8D9A8;color:#8A4B00;border-radius:12px;padding:10px 14px;margin-bottom:16px;font-size:13px}
+
+.tbl-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+th{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);text-align:left;font-weight:600;padding:8px 10px;border-bottom:1px solid var(--line);white-space:nowrap}
+td{padding:10px;border-bottom:1px solid var(--line);vertical-align:middle}
+tr:last-child td{border-bottom:0}
+td.num,th.num{text-align:right}
+.thumbcell{display:flex;align-items:center;gap:10px;min-width:180px}
+.thumbcell img{width:64px;height:17px;object-fit:cover;border-radius:4px;background:var(--soft)}
+.ctr{display:inline-block;padding:2px 8px;border-radius:99px;background:var(--soft);color:var(--navy);font-weight:700;font-size:12px}
+
+.chart svg{width:100%;height:auto;display:block}
+.legend{display:flex;gap:16px;font-size:12px;color:var(--muted);margin-top:8px}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+
+/* banners */
+.bn{display:grid;grid-template-columns:minmax(0,2.4fr) minmax(0,1fr) minmax(0,1.6fr);gap:18px;align-items:start}
+.slot{display:flex;flex-direction:column;gap:6px;min-width:0}
+.slot small{color:var(--muted);font-size:12px;font-weight:600}
+.slot small em{font-style:normal;font-weight:400}
+.drop{position:relative;border:1.5px dashed #B9C6E6;border-radius:12px;background:var(--soft);overflow:hidden;cursor:pointer;display:grid;place-items:center;color:var(--muted);font-size:12px;text-align:center;max-width:100%}
+.drop.d{aspect-ratio:1600/420}
+.drop.m{aspect-ratio:1/1}
+.drop img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.drop:hover{border-color:var(--electric)}
+.drop input{position:absolute;inset:0;opacity:0;cursor:pointer}
+.drop .chg{position:absolute;right:8px;bottom:8px;background:rgba(1,11,46,.75);color:#fff;font-size:11px;padding:3px 8px;border-radius:6px;pointer-events:none}
+.fields{display:flex;flex-direction:column;gap:10px;min-width:0}
+label.f{display:flex;flex-direction:column;gap:4px;font-size:12px;font-weight:600;color:var(--muted)}
+.inp{width:100%;border:1px solid var(--line);border-radius:10px;padding:9px 11px;background:#fff;color:var(--ink);font-size:14px}
+.inp:focus{border-color:var(--electric);outline:none;box-shadow:0 0 0 3px rgba(3,111,254,.15)}
+.switch{display:inline-flex;align-items:center;gap:8px;cursor:pointer;font-weight:600;font-size:13px}
+.switch input{appearance:none;width:38px;height:22px;border-radius:99px;background:#C9D3EC;position:relative;cursor:pointer;transition:background .2s;margin:0}
+.switch input::after{content:"";position:absolute;top:3px;left:3px;width:16px;height:16px;border-radius:50%;background:#fff;transition:left .2s}
+.switch input:checked{background:var(--ok)}
+.switch input:checked::after{left:19px}
+.stat-line{display:flex;gap:14px;font-size:12.5px;color:var(--muted);flex-wrap:wrap}
+.stat-line b{color:var(--ink);font-variant-numeric:tabular-nums}
+
+/* programação */
+.days{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px}
+.days button{border:1px solid var(--line);background:#fff;padding:8px 14px;border-radius:99px;cursor:pointer;font-weight:600;font-size:13px}
+.days button[aria-pressed="true"]{background:var(--navy);border-color:var(--navy);color:#fff}
+.days button.today::after{content:"hoje";margin-left:6px;font-size:10px;text-transform:uppercase;letter-spacing:.08em;color:var(--orange)}
+.sched td{padding:6px}
+.sched .inp{padding:7px 9px;font-size:13.5px}
+.sched input[type=time]{width:130px}
+.sched tr.live td{background:#EAF8FF}
+.sched tr.live td:first-child{box-shadow:inset 3px 0 0 var(--cyan)}
+.nowline{display:flex;align-items:center;gap:10px;background:var(--navy);color:#fff;border-radius:12px;padding:12px 16px;margin-bottom:16px;flex-wrap:wrap}
+.nowline .dot{width:8px;height:8px;border-radius:50%;background:#FF3B3B;animation:p 1.6s infinite}
+.nowline b{font:700 15px var(--f-display);font-stretch:106%}
+.nowline span{color:#9FB4EA;font-size:13px}
+@keyframes p{50%{opacity:.25}}
+
+.mount{font-size:12.5px;margin-top:4px}
+.mount.ok{color:var(--ok)} .mount.bad{color:var(--bad)}
+.hint{font-size:12.5px;color:var(--muted);margin:0}
+.toast{position:fixed;right:20px;bottom:20px;background:var(--navy-950);color:#fff;padding:12px 16px;border-radius:12px;font-weight:600;font-size:13px;z-index:50;box-shadow:0 12px 30px rgba(1,11,46,.3)}
+.confirm{display:inline-flex;gap:6px;align-items:center;font-size:12px;color:var(--bad);font-weight:600}
+
+.plays li{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:12px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}
+.plays li:last-child{border-bottom:0}
+.plays img{width:44px;height:44px;border-radius:8px;object-fit:cover;background:var(--soft)}
+.plays b{display:block;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.plays span{color:var(--muted);font-size:12.5px}
+.plays time{color:var(--muted);font-size:12px;font-variant-numeric:tabular-nums}
+.artistlist{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:14px}
+.ap{text-align:center;font-size:13px;font-weight:600}
+.ap .drop{border-radius:50%;aspect-ratio:1;margin-bottom:6px}
+.ap span{display:block;color:var(--muted);font-weight:400;font-size:12px}
+ol.plays{list-style:none;margin:0;padding:0}
+
+@media (max-width:1100px){ .kpis{grid-template-columns:repeat(2,minmax(0,1fr))} .bn{grid-template-columns:minmax(0,1fr) minmax(0,.45fr)} .bn .fields{grid-column:1 / -1} }
+@media (max-width:820px){
+  .app{grid-template-columns:minmax(0,1fr)}
+  .nav{position:sticky;top:0;height:auto;flex-direction:row;overflow-x:auto;padding:10px max(12px,env(safe-area-inset-right,0px)) 10px max(12px,env(safe-area-inset-left,0px));gap:4px;z-index:20}
+  .nav .logo{border:0;padding:0 6px 0 0;margin:0}
+  .nav .logo div,.nav .sp,.nav a{display:none}
+  .nav .logo img{width:40px}
+  .nav button{width:auto;white-space:nowrap;padding:8px 12px}
+  .work{padding:20px max(16px,env(safe-area-inset-right,0px)) 60px max(16px,env(safe-area-inset-left,0px))}
+  .bn{grid-template-columns:minmax(0,1fr)}
+  .drop.m{max-width:220px}
+}
+@media (max-width:480px){ .kpi b{font-size:24px} .nav button svg{display:none} }
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<div class="login" id="login">
+  <form id="loginForm">
+    <img src="assets/logo.png" alt="Rádio Paz FM 98.1">
+    <h1>Painel do administrador</h1>
+    <p>Digite o PIN de acesso. No protótipo o PIN é <b>9810</b>.</p>
+    <input class="inp" id="pin" type="password" inputmode="numeric" autocomplete="current-password" placeholder="PIN" aria-label="PIN" style="text-align:center;font-size:20px;letter-spacing:.3em">
+    <button class="btn pri" type="submit" style="justify-content:center">Entrar</button>
+    <div class="err" id="loginErr" role="alert"></div>
+  </form>
+</div>
+
+<div class="app" id="app" hidden>
+  <nav class="nav" aria-label="Seções">
+    <div class="logo"><img src="assets/logo.png" alt=""><div><b>Rádio Paz FM</b><small>Painel · 98.1</small></div></div>
+    <button data-view="relatorios"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Relatórios</button>
+    <button data-view="banners"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="m2 15 5-4 4 3 4-4 7 6"/></svg>Banners</button>
+    <button data-view="programacao"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 9h18M8 2v4M16 2v4"/></svg>Programação</button>
+    <button data-view="musicas"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>Músicas e artistas</button>
+    <button data-view="ajustes"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>Stream e contato</button>
+    <div class="sp"></div>
+    <a href="index.html" target="_blank" rel="noopener">Ver site ↗</a>
+    <a href="#" id="logout">Sair</a>
+  </nav>
+  <main class="work" id="work"></main>
+</div>
+
+<script src="assets/core.js"></script>
+<script>
+(function(){
+  'use strict';
+  const { Store, DAY_NAMES, scheduleWindow, mountFromUrl, ranking, toMin, brasiliaNow } = RadioPaz;
+  const $ = (s, r=document) => r.querySelector(s);
+  const esc = (s) => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const fmt = (n) => Number(n).toLocaleString('pt-BR');
+  const work = $('#work');
+  function toast(msg){ const t = document.createElement('div'); t.className='toast'; t.textContent = msg; document.body.appendChild(t); setTimeout(()=>t.remove(), 2600); }
+
+  /* ---------- acesso (protótipo: PIN local; produção: login no servidor) ---------- */
+  let authed = false;
+  try { authed = sessionStorage.getItem('radiopaz:auth') === '1'; } catch(e){}
+  function enter(){ $('#login').hidden = true; $('#app').hidden = false; route(); }
+  $('#loginForm').addEventListener('submit', (e) => {
+    e.preventDefault();
+    if ($('#pin').value === Store.config().adminPin){ try { sessionStorage.setItem('radiopaz:auth','1'); } catch(_){} enter(); }
+    else { $('#loginErr').textContent = 'PIN incorreto. Confira e tente de novo.'; $('#pin').select(); }
+  });
+  $('#logout').addEventListener('click', (e) => { e.preventDefault(); try { sessionStorage.removeItem('radiopaz:auth'); } catch(_){} location.hash=''; location.reload(); });
+
+  /* ---------- rotas ---------- */
+  const views = { relatorios: viewReports, banners: viewBanners, programacao: viewSchedule, musicas: viewMusic, ajustes: viewSettings };
+  function route(){
+    const v = views[location.hash.slice(1)] ? location.hash.slice(1) : 'relatorios';
+    document.querySelectorAll('.nav button').forEach(b => b.setAttribute('aria-current', b.dataset.view === v ? 'page' : 'false'));
+    work.innerHTML = ''; views[v](); window.scrollTo(0,0);
+  }
+  document.querySelectorAll('.nav button').forEach(b => b.addEventListener('click', () => { location.hash = b.dataset.view; }));
+  addEventListener('hashchange', () => authed || !$('#app').hidden ? route() : null);
+  if (authed) enter();
+
+  /* ---------- dados de exemplo para os relatórios ---------- */
+  function seedSample(){
+    const bs = Store.banners(); const ev = []; const now = Date.now();
+    for (let d = 29; d >= 0; d--){
+      bs.forEach((b, bi) => {
+        const base = bi ? 140 : 210;
+        ['desktop','mobile'].forEach(dev => {
+          const views = Math.round(base * (dev === 'mobile' ? 1.5 : 1) * (0.75 + Math.random() * 0.5));
+          const clicks = Math.round(views * (dev === 'mobile' ? 0.032 : 0.021) * (0.7 + Math.random() * 0.6));
+          for (let i=0;i<views;i++) ev.push({ bannerId:b.id, type:'view', device:dev, t: now - d*864e5 - Math.random()*864e5, sample:true });
+          for (let i=0;i<clicks;i++) ev.push({ bannerId:b.id, type:'click', device:dev, t: now - d*864e5 - Math.random()*864e5, sample:true });
+        });
+      });
+    }
+    try { localStorage.setItem('radiopaz:v1:events', JSON.stringify(ev)); } catch(e){}
+  }
+  try { if (localStorage.getItem('radiopaz:v1:events') === null) seedSample(); } catch(e){}
+
+  /* ================= RELATÓRIOS ================= */
+  let period = 7;
+  function viewReports(){
+    const all = Store.events();
+    const isSample = all.length && all.every(e => e.sample);
+    const since = period ? Date.now() - period*864e5 : 0;
+    const ev = all.filter(e => e.t >= since);
+    const banners = Store.banners();
+    const count = (f) => ev.filter(f).length;
+    const clicks = count(e => e.type==='click'), views = count(e => e.type==='view');
+    const cm = count(e => e.type==='click' && e.device==='mobile'), cd = clicks - cm;
+    const ctr = views ? (clicks/views*100) : 0;
+
+    work.innerHTML = `
+      <div class="head"><div><h1>Relatórios dos anunciantes</h1><p>Quantas pessoas viram e clicaram em cada banner.</p></div>
+        <div class="row"><div class="seg" role="group" aria-label="Período">
+          ${[[7,'7 dias'],[30,'30 dias'],[0,'Tudo']].map(([v,l]) => `<button data-p="${v}" aria-pressed="${period===v}">${l}</button>`).join('')}
+        </div><button class="btn" id="csv"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3v12m0 0-4-4m4 4 4-4M4 21h16"/></svg>Exportar CSV</button></div></div>
+      ${isSample ? `<div class="notice"><span>Estes números são <b>de exemplo</b> para você visualizar o painel. Os cliques reais começam a contar quando o site entrar no ar.</span><button class="btn sm" id="clr">Zerar e começar a contar</button></div>` : ''}
+      <div class="kpis">
+        <div class="kpi hi"><small>Cliques nos banners</small><b>${fmt(clicks)}</b><span>${period ? 'últimos '+period+' dias' : 'desde o início'}</span></div>
+        <div class="kpi"><small>Visualizações</small><b>${fmt(views)}</b><span>vezes que o banner apareceu</span></div>
+        <div class="kpi"><small>Taxa de clique</small><b>${ctr.toFixed(1).replace('.',',')}%</b><span>cliques ÷ visualizações</span></div>
+        <div class="kpi"><small>Celular × computador</small><b>${clicks ? Math.round(cm/clicks*100) : 0}%</b><span>${fmt(cm)} no celular · ${fmt(cd)} no computador</span></div>
+      </div>
+      <div class="grid">
+        <div class="card chart"><h2>Cliques por dia</h2><div id="chart"></div>
+          <div class="legend"><span><i style="background:var(--electric)"></i>Celular</span><span><i style="background:var(--amber)"></i>Computador</span></div></div>
+        <div class="card"><h2>Por anunciante</h2><div class="tbl-wrap"><table>
+          <thead><tr><th>Banner</th><th class="num">Visualizações</th><th class="num">Cliques</th><th class="num">Celular</th><th class="num">Computador</th><th class="num">Taxa</th></tr></thead>
+          <tbody>${banners.map(b => {
+            const v = count(e => e.bannerId===b.id && e.type==='view'), c = count(e => e.bannerId===b.id && e.type==='click');
+            const m = count(e => e.bannerId===b.id && e.type==='click' && e.device==='mobile');
+            return `<tr><td><div class="thumbcell"><img src="${esc(b.desktop||b.mobile)}" alt=""><div><b>${esc(b.name)}</b>${b.active ? '' : ' <span style="color:var(--muted);font-size:12px">(pausado)</span>'}</div></div></td>
+              <td class="num">${fmt(v)}</td><td class="num"><b>${fmt(c)}</b></td><td class="num">${fmt(m)}</td><td class="num">${fmt(c-m)}</td>
+              <td class="num"><span class="ctr">${v ? (c/v*100).toFixed(1).replace('.',',') : '0,0'}%</span></td></tr>`;
+          }).join('') || '<tr><td colspan="6">Nenhum banner cadastrado.</td></tr>'}</tbody></table></div></div>
+      </div>`;
+    work.querySelectorAll('.seg button').forEach(b => b.addEventListener('click', () => { period = +b.dataset.p; viewReports(); }));
+    const clr = $('#clr'); if (clr) clr.addEventListener('click', () => { Store.clearEvents(); toast('Contagem zerada.'); viewReports(); });
+    $('#csv').addEventListener('click', () => exportCsv(ev, banners));
+    drawChart(ev);
+  }
+  function drawChart(ev){
+    const days = period || 30, W = 900, H = 220, pad = { l: 36, r: 8, t: 12, b: 28 };
+    const buckets = [];
+    const start = new Date(); start.setHours(0,0,0,0);
+    for (let i = days-1; i >= 0; i--){ const d = new Date(start); d.setDate(d.getDate()-i); buckets.push({ d, m:0, c:0 }); }
+    ev.filter(e => e.type==='click').forEach(e => {
+      const d = new Date(e.t); d.setHours(0,0,0,0);
+      const b = buckets.find(x => x.d.getTime() === d.getTime()); if (b) b[e.device==='mobile' ? 'm' : 'c']++;
+    });
+    const max = Math.max(4, ...buckets.map(b => b.m + b.c));
+    const step = Math.ceil(max/4/5)*5 || 1, top = step*4;
+    const iw = W - pad.l - pad.r, ih = H - pad.t - pad.b, bw = iw / buckets.length;
+    const y = (v) => pad.t + ih - v/top*ih;
+    let s = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Cliques por dia">`;
+    for (let i=0;i<=4;i++){ const v = step*i; s += `<line x1="${pad.l}" x2="${W-pad.r}" y1="${y(v)}" y2="${y(v)}" stroke="#E4EAF6"/><text x="${pad.l-8}" y="${y(v)+4}" text-anchor="end" font-size="11" fill="#5D6B93">${v}</text>`; }
+    buckets.forEach((b,i) => {
+      const x = pad.l + i*bw + bw*0.18, w = bw*0.64;
+      s += `<rect x="${x}" y="${y(b.m)}" width="${w}" height="${ih - (y(b.m)-pad.t)}" rx="2" fill="#036FFE"><title>${b.d.toLocaleDateString('pt-BR')}: ${b.m} no celular</title></rect>`;
+      s += `<rect x="${x}" y="${y(b.m+b.c)}" width="${w}" height="${y(b.m)-y(b.m+b.c)}" rx="2" fill="#FDA019"><title>${b.d.toLocaleDateString('pt-BR')}: ${b.c} no computador</title></rect>`;
+      const every = days > 14 ? 5 : 1;
+      if ((buckets.length-1-i) % every === 0) s += `<text x="${x+w/2}" y="${H-8}" text-anchor="middle" font-size="11" fill="#5D6B93">${b.d.toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit'})}</text>`;
+    });
+    $('#chart').innerHTML = s + '</svg>';
+  }
+  function exportCsv(ev, banners){
+    const name = Object.fromEntries(banners.map(b => [b.id, b.name]));
+    const rows = [['data','hora','banner','tipo','dispositivo']].concat(ev.map(e => { const d = new Date(e.t); return [d.toLocaleDateString('pt-BR'), d.toLocaleTimeString('pt-BR'), name[e.bannerId]||e.bannerId, e.type==='click'?'clique':'visualização', e.device==='mobile'?'celular':'computador']; }));
+    const csv = '﻿' + rows.map(r => r.map(v => `"${String(v).replace(/"/g,'""')}"`).join(';')).join('\n');
+    const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csv], { type:'text/csv' })); a.download = 'radio-paz-anuncios.csv'; a.click();
+  }
+
+  /* ================= BANNERS ================= */
+  function resizeImage(file, maxW, maxH){
+    return new Promise((res, rej) => {
+      const r = new FileReader();
+      r.onload = () => { const img = new Image(); img.onload = () => {
+        const k = Math.min(1, maxW/img.width, maxH/img.height);
+        const c = document.createElement('canvas'); c.width = Math.round(img.width*k); c.height = Math.round(img.height*k);
+        c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+        res(c.toDataURL(file.type === 'image/png' ? 'image/png' : 'image/jpeg', 0.86));
+      }; img.onerror = rej; img.src = r.result; };
+      r.onerror = rej; r.readAsDataURL(file);
+    });
+  }
+  function viewBanners(){
+    const list = Store.banners();
+    const ev = Store.events().filter(e => e.t >= Date.now() - 7*864e5);
+    work.innerHTML = `
+      <div class="head"><div><h1>Banners dos anunciantes</h1><p>Cada banner tem uma arte para computador e outra para celular. Eles giram a cada 7 segundos no topo do site.</p></div>
+        <button class="btn pri" id="addB"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M12 5v14M5 12h14"/></svg>Novo banner</button></div>
+      <div class="grid" id="blist"></div>`;
+    const box = $('#blist');
+    if (!list.length) box.innerHTML = '<div class="card"><p class="hint">Nenhum banner ainda. Clique em <b>Novo banner</b> para cadastrar o primeiro anunciante.</p></div>';
+    list.forEach((b, i) => {
+      const c = ev.filter(e => e.bannerId===b.id && e.type==='click').length, v = ev.filter(e => e.bannerId===b.id && e.type==='view').length;
+      const el = document.createElement('div'); el.className = 'card';
+      el.innerHTML = `<div class="bn">
+        <div class="slot"><small>Computador <em>· 1600 × 420 px</em></small>
+          <label class="drop d">${b.desktop ? `<img src="${esc(b.desktop)}" alt=""><span class="chg">Trocar imagem</span>` : 'Enviar imagem'}<input type="file" accept="image/*" data-k="desktop" aria-label="Imagem para computador"></label></div>
+        <div class="slot"><small>Celular <em>· 800 × 800 px</em></small>
+          <label class="drop m">${b.mobile ? `<img src="${esc(b.mobile)}" alt=""><span class="chg">Trocar</span>` : 'Enviar imagem'}<input type="file" accept="image/*" data-k="mobile" aria-label="Imagem para celular"></label></div>
+        <div class="fields">
+          <label class="f">Anunciante<input class="inp" id="bn-name-${esc(b.id)}" data-f="name" value="${esc(b.name)}"></label>
+          <label class="f">Link ao clicar<input class="inp" id="bn-link-${esc(b.id)}" data-f="link" type="url" placeholder="https://" value="${esc(b.link)}"></label>
+          <div class="stat-line"><span>Últimos 7 dias:</span><span><b>${fmt(v)}</b> visualizações</span><span><b>${fmt(c)}</b> cliques</span></div>
+          <div class="row" style="justify-content:space-between">
+            <label class="switch"><input type="checkbox" data-f="active" ${b.active ? 'checked' : ''}>${b.active ? 'No ar' : 'Pausado'}</label>
+            <div class="row">
+              <button class="btn sm ghost" data-mv="-1" ${i===0?'disabled':''} aria-label="Subir">↑</button>
+              <button class="btn sm ghost" data-mv="1" ${i===list.length-1?'disabled':''} aria-label="Descer">↓</button>
+              <span class="del"><button class="btn sm danger" data-del>Excluir</button></span>
+            </div>
+          </div>
+        </div></div>`;
+      const save = () => { Store.saveBanners(list); };
+      el.querySelectorAll('input[type=file]').forEach(inp => inp.addEventListener('change', async () => {
+        const f = inp.files[0]; if (!f) return;
+        const k = inp.dataset.k;
+        try { b[k] = await resizeImage(f, k==='desktop'?1600:800, k==='desktop'?600:800); if (!Store.saveBanners(list)) { toast('Imagem muito pesada para o protótipo. Use um arquivo menor.'); return; } toast('Imagem atualizada no site.'); viewBanners(); }
+        catch(e){ toast('Não consegui ler essa imagem. Envie JPG ou PNG.'); }
+      }));
+      el.querySelectorAll('.inp[data-f]').forEach(inp => inp.addEventListener('change', () => { b[inp.dataset.f] = inp.value.trim(); save(); toast('Salvo.'); }));
+      el.querySelector('[data-f=active]').addEventListener('change', (e) => { b.active = e.target.checked; save(); toast(b.active ? 'Banner no ar.' : 'Banner pausado.'); viewBanners(); });
+      el.querySelectorAll('[data-mv]').forEach(btn => btn.addEventListener('click', () => { const j = i + +btn.dataset.mv; [list[i], list[j]] = [list[j], list[i]]; save(); viewBanners(); }));
+      el.querySelector('[data-del]').addEventListener('click', () => {
+        const wrap = el.querySelector('.del');
+        wrap.innerHTML = `<span class="confirm">Excluir mesmo? <button class="btn sm danger" data-yes>Sim</button><button class="btn sm" data-no>Não</button></span>`;
+        wrap.querySelector('[data-yes]').onclick = () => { list.splice(i,1); save(); toast('Banner excluído.'); viewBanners(); };
+        wrap.querySelector('[data-no]').onclick = () => viewBanners();
+      });
+      box.appendChild(el);
+    });
+    $('#addB').addEventListener('click', () => { list.unshift({ id: 'b' + Date.now().toString(36), name: 'Novo anunciante', link: '', active: false, desktop: '', mobile: '' }); Store.saveBanners(list); viewBanners(); toast('Banner criado. Envie as duas artes e ative.'); });
+  }
+
+  /* ================= PROGRAMAÇÃO ================= */
+  let schedDay = brasiliaNow().getDay();
+  function viewSchedule(){
+    const sch = Store.schedule();
+    const w = scheduleWindow(sch);
+    const rows = (sch[schedDay] || []).slice().sort((a,b) => toMin(a.start) - toMin(b.start));
+    sch[schedDay] = rows;
+    const bn = brasiliaNow(), today = bn.getDay(), nowMin = bn.getHours()*60 + bn.getMinutes();
+    work.innerHTML = `
+      <div class="head"><div><h1>Programação</h1><p>O site mostra sozinho o programa anterior, o que está no ar e o próximo, pelo dia e horário de Brasília.</p></div>
+        <div class="row"><button class="btn" id="reset">Restaurar grade do PDF</button></div></div>
+      ${w ? `<div class="nowline"><span class="dot"></span><b>No ar: ${esc(w.current.title)}</b><span>${w.current.start}–${w.current.end === '24:00' ? '00:00' : w.current.end} · depois: ${esc(w.next.title)}</span></div>` : ''}
+      <div class="days" role="group" aria-label="Dia da semana">
+        ${[1,2,3,4,5,6,0].map(d => `<button data-d="${d}" aria-pressed="${d===schedDay}" class="${d===today?'today':''}">${DAY_NAMES[d]}</button>`).join('')}
+      </div>
+      <div class="card sched">
+        <div class="tbl-wrap"><table>
+          <thead><tr><th>Início</th><th>Fim</th><th>Programa</th><th>Locutor</th><th>Gênero</th><th></th></tr></thead>
+          <tbody id="srows">${rows.map((r, i) => {
+            const live = schedDay === today && nowMin >= toMin(r.start) && nowMin < toMin(r.end);
+            return `<tr class="${live?'live':''}" data-i="${i}">
+              <td><input class="inp" type="time" id="s-${schedDay}-${i}-start" data-f="start" value="${esc(r.start)}" aria-label="Início"></td>
+              <td><input class="inp" type="time" id="s-${schedDay}-${i}-end" data-f="end" value="${esc(r.end === '24:00' ? '00:00' : r.end)}" aria-label="Fim"></td>
+              <td><input class="inp" id="s-${schedDay}-${i}-title" data-f="title" value="${esc(r.title)}" aria-label="Programa" style="min-width:200px"></td>
+              <td><input class="inp" id="s-${schedDay}-${i}-host" data-f="host" value="${esc(r.host)}" placeholder="Sem locutor" aria-label="Locutor" style="min-width:140px"></td>
+              <td><input class="inp" id="s-${schedDay}-${i}-genre" data-f="genre" value="${esc(r.genre)}" aria-label="Gênero" style="min-width:140px"></td>
+              <td><button class="btn sm ghost danger" data-rm aria-label="Remover">✕</button></td></tr>`;
+          }).join('')}</tbody></table></div>
+        <div class="row" style="justify-content:space-between;margin-top:14px">
+          <button class="btn" id="addRow">+ Adicionar horário</button>
+          <div class="row">
+            <button class="btn" id="copyWk">Copiar este dia para segunda a sexta</button>
+            <button class="btn" id="copyWe">Copiar para sábado e domingo</button>
+          </div>
+        </div>
+      </div>
+      <p class="hint" style="margin-top:12px">As alterações são salvas assim que você sai de cada campo. Um programa que vai até meia-noite termina em 00:00.</p>`;
+    const save = () => Store.saveSchedule(sch);
+    work.querySelectorAll('.days button').forEach(b => b.addEventListener('click', () => { schedDay = +b.dataset.d; viewSchedule(); }));
+    work.querySelectorAll('#srows tr').forEach(tr => {
+      const r = rows[+tr.dataset.i];
+      tr.querySelectorAll('.inp').forEach(inp => inp.addEventListener('change', () => {
+        let v = inp.value.trim(); if (inp.dataset.f === 'end' && v === '00:00') v = '24:00';
+        r[inp.dataset.f] = v; save(); toast('Programação salva.');
+        if (inp.dataset.f === 'start') viewSchedule();
+      }));
+      tr.querySelector('[data-rm]').addEventListener('click', () => { rows.splice(+tr.dataset.i,1); save(); viewSchedule(); toast('Horário removido.'); });
+    });
+    $('#addRow').addEventListener('click', () => { const last = rows[rows.length-1]; const st = last ? (last.end === '24:00' ? '23:00' : last.end) : '00:00'; rows.push({ start: st, end: '24:00', title: 'Novo programa', host: '', genre: '' }); save(); viewSchedule(); });
+    const copyTo = (days, label) => { days.forEach(d => { if (d !== schedDay) sch[d] = JSON.parse(JSON.stringify(rows)); }); save(); toast('Copiado para ' + label + '.'); };
+    $('#copyWk').addEventListener('click', () => copyTo([1,2,3,4,5], 'segunda a sexta'));
+    $('#copyWe').addEventListener('click', () => copyTo([6,0], 'sábado e domingo'));
+    $('#reset').addEventListener('click', (e) => {
+      const b = e.currentTarget; if (b.dataset.sure){ Store.resetSchedule(); toast('Grade original restaurada.'); viewSchedule(); return; }
+      b.dataset.sure = '1'; b.textContent = 'Clique de novo para confirmar'; b.classList.add('danger'); setTimeout(() => { if (b.isConnected){ delete b.dataset.sure; b.textContent = 'Restaurar grade do PDF'; b.classList.remove('danger'); } }, 4000);
+    });
+  }
+
+  /* ================= MÚSICAS ================= */
+  function viewMusic(){
+    const plays = Store.plays();
+    const r = ranking(plays, 7);
+    const photos = Store.artistPhotos();
+    work.innerHTML = `
+      <div class="head"><div><h1>Músicas e artistas</h1><p>Tudo aqui vem dos metadados do stream: cada música que toca na rádio entra no ranking automaticamente.</p></div></div>
+      <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,380px),1fr))">
+        <div class="card"><h2>Tocaram por último</h2>
+          ${plays.length ? `<ol class="plays">${plays.slice(-12).reverse().map(p => `<li><img src="${esc(p.cover || 'assets/logo.png')}" alt=""><div style="min-width:0"><b>${esc(p.title)}</b><span>${esc(p.artist)}</span></div><time>${new Date(p.t).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})}</time></li>`).join('')}</ol>`
+            : '<p class="hint">Ainda não chegou nenhum metadado. Configure o link do stream em <b>Stream e contato</b> e deixe o site aberto tocando: cada música nova aparece aqui.</p>'}
+        </div>
+        <div class="card"><h2>Mais tocadas · 7 dias</h2>
+          ${r.songs.length ? `<ol class="plays">${r.songs.slice(0,10).map((s,i) => `<li><img src="${esc(s.cover || 'assets/logo.png')}" alt=""><div style="min-width:0"><b>${i+1}. ${esc(s.title)}</b><span>${esc(s.artist)}</span></div><time>${s.n}×</time></li>`).join('')}</ol>` : '<p class="hint">O ranking aparece assim que as primeiras músicas tocarem.</p>'}
+        </div>
+      </div>
+      <div class="card" style="margin-top:16px"><h2>Fotos dos artistas</h2>
+        <p class="hint" style="margin-bottom:14px">Por padrão o site usa a capa do disco como foto do artista. Clique no círculo para enviar uma foto própria.</p>
+        <div class="artistlist">${r.artists.slice(0,12).map((a, i) => `<div class="ap"><label class="drop">${(photos[a.name.toLowerCase()] || a.cover) ? `<img src="${esc(photos[a.name.toLowerCase()] || a.cover)}" alt="">` : 'Enviar'}<input type="file" accept="image/*" data-a="${i}" aria-label="Foto de ${esc(a.name)}"></label>${esc(a.name)}<span>${a.n} execuções</span></div>`).join('') || '<p class="hint">Nenhum artista ainda.</p>'}</div>
+      </div>`;
+    work.querySelectorAll('[data-a]').forEach(inp => inp.addEventListener('change', async () => {
+      const f = inp.files[0]; if (!f) return;
+      const a = r.artists[+inp.dataset.a];
+      try { Store.saveArtistPhoto(a.name, await resizeImage(f, 400, 400)); toast('Foto de ' + a.name + ' atualizada.'); viewMusic(); } catch(e){ toast('Não consegui ler essa imagem.'); }
+    }));
+  }
+
+  /* ================= AJUSTES ================= */
+  function viewSettings(){
+    const c = Store.config();
+    work.innerHTML = `
+      <div class="head"><div><h1>Stream e contato</h1><p>Link do player da Zeno, número da rádio e WhatsApp que aparecem no site.</p></div></div>
+      <form class="grid" id="cfg" style="max-width:720px">
+        <div class="card"><h2>Player ao vivo (Zeno)</h2>
+          <label class="f">Link do stream<input class="inp" id="streamUrl" type="url" placeholder="https://stream.zeno.fm/xxxxxxxxxxxx" value="${esc(c.streamUrl)}"></label>
+          <div class="mount" id="mountInfo"></div>
+          <p class="hint" style="margin-top:8px">No painel da Zeno: <b>Stations → Rádio Paz FM → Stream URL</b>. O mesmo código alimenta os metadados (música, artista e capa) em tempo real.</p>
+          <div class="row" style="margin-top:12px"><button class="btn" type="button" id="test">▶ Testar o áudio</button><span class="hint" id="testMsg"></span></div>
+        </div>
+        <div class="card"><h2>Contato</h2>
+          <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr))">
+            <label class="f">Número exibido no site<input class="inp" id="phoneDisplay" value="${esc(c.phoneDisplay)}" placeholder="(61) 99999-9999"></label>
+            <label class="f">WhatsApp (com DDI e DDD)<input class="inp" id="whatsapp" inputmode="numeric" value="${esc(c.whatsapp)}" placeholder="5561999999999"></label>
+          </div>
+          <label class="f" style="margin-top:12px">Mensagem que já vem escrita<input class="inp" id="whatsappMsg" value="${esc(c.whatsappMsg)}"></label>
+        </div>
+        <div class="card"><h2>Acesso ao painel</h2>
+          <label class="f" style="max-width:220px">PIN<input class="inp" id="adminPin" inputmode="numeric" value="${esc(c.adminPin)}"></label>
+        </div>
+        <div><button class="btn pri" type="submit">Salvar alterações</button></div>
+      </form>`;
+    const mi = () => { const m = mountFromUrl($('#streamUrl').value); const el = $('#mountInfo'); el.className = 'mount ' + (m ? 'ok' : ($('#streamUrl').value ? 'bad' : '')); el.textContent = m ? '✓ Código da estação: ' + m + ' (metadados ativos)' : ($('#streamUrl').value ? 'Esse link não parece ser da Zeno. Ele deve começar com https://stream.zeno.fm/' : ''); };
+    $('#streamUrl').addEventListener('input', mi); mi();
+    let testAudio = null;
+    $('#test').addEventListener('click', () => {
+      const url = $('#streamUrl').value.trim(); const msg = $('#testMsg');
+      if (testAudio){ testAudio.pause(); testAudio = null; $('#test').textContent = '▶ Testar o áudio'; msg.textContent=''; return; }
+      if (!url){ msg.textContent = 'Cole o link primeiro.'; return; }
+      testAudio = new Audio(url + (url.includes('?')?'&':'?') + 'nocache=' + Date.now());
+      msg.textContent = 'Conectando…';
+      testAudio.addEventListener('playing', () => msg.textContent = 'Tocando. O stream está funcionando.');
+      testAudio.addEventListener('error', () => { msg.textContent = 'Não consegui tocar esse link. Confira se está correto.'; testAudio = null; $('#test').textContent = '▶ Testar o áudio'; });
+      testAudio.play().catch(()=>{});
+      $('#test').textContent = '■ Parar teste';
+    });
+    $('#cfg').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const n = { streamUrl: $('#streamUrl').value.trim(), phoneDisplay: $('#phoneDisplay').value.trim(), whatsapp: $('#whatsapp').value.replace(/\D/g,''),
+        whatsappMsg: $('#whatsappMsg').value.trim(), adminPin: $('#adminPin').value.trim() || '9810' };
+      Store.saveConfig(n); toast('Alterações salvas. O site já usa os novos dados.');
+    });
+  }
+})();
+</script>
+</body>
+</html>
