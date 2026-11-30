@@ -140,7 +140,7 @@
     $('#topSongs').innerHTML = songs.slice(0, 5).map((s, i) => `
       <li class="song"><span class="n">${i + 1}</span><img class="cv" src="${esc(s.cover || 'assets/logo.png')}" alt="" loading="lazy">
         <div style="min-width:0"><b title="${esc(s.title)}">${esc(s.title)}</b><span>${esc(s.artist)}</span></div></li>`).join('');
-    $('#topTag').innerHTML = sample ? '<span class="chip ex" title="Some quando a rádio acumular execuções reais">exemplo</span>' : '<span class="meta">7 dias</span>';
+    $('#topTag').innerHTML = sample ? '' : '<span class="meta">7 dias</span>';
   }
 
   /* ---------- carga e atualização automática ---------- */
