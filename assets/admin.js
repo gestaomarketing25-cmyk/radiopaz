@@ -50,10 +50,11 @@
   };
 
   /* ---------- rotas ---------- */
-  const views = { relatorios: viewReports, banners: viewBanners, promocoes: viewPromos, programacao: viewSchedule, musicas: viewMusic, ajustes: viewSettings };
+  const views = { relatorios: viewReports, audiencia: () => R.viewAudience(work, esc), banners: viewBanners, promocoes: viewPromos, programacao: viewSchedule, musicas: viewMusic, ajustes: viewSettings };
   function route() {
     const v = views[location.hash.slice(1)] ? location.hash.slice(1) : 'relatorios';
     $$('.nav button').forEach((b) => b.setAttribute('aria-current', b.dataset.view === v ? 'page' : 'false'));
+    work.dataset.view = v;
     work.innerHTML = ''; views[v](); window.scrollTo(0, 0);
   }
   $$('.nav button').forEach((b) => b.addEventListener('click', () => { if (location.hash === '#' + b.dataset.view) route(); else location.hash = b.dataset.view; }));
@@ -85,7 +86,8 @@
     work.innerHTML = '<div class="head"><div><h1>Relatórios</h1><p>Carregando números…</p></div></div>';
     let days;
     try { days = (await R.admin('stats', null, { days: period || 365 })).days; }
-    catch (e) { work.innerHTML = `<div class="offline">${esc(e.message)}</div>`; return; }
+    catch (e) { if (work.dataset.view === 'relatorios') work.innerHTML = `<div class="offline">${esc(e.message)}</div>`; return; }
+    if (work.dataset.view !== 'relatorios') return;
     const tot = {}; // "b:id" -> {view:{mobile,desktop}, click:{...}}
     const perDay = [];
     Object.entries(days).forEach(([d, fields]) => {
@@ -341,7 +343,8 @@
   async function viewMusic() {
     work.innerHTML = '<div class="head"><div><h1>Músicas e artistas</h1><p>Carregando…</p></div></div>';
     let m;
-    try { m = await R.admin('music'); } catch (e) { work.innerHTML = `<div class="offline">${esc(e.message)}</div>`; return; }
+    try { m = await R.admin('music'); } catch (e) { if (work.dataset.view === 'musicas') work.innerHTML = `<div class="offline">${esc(e.message)}</div>`; return; }
+    if (work.dataset.view !== 'musicas') return;
     const { recent, ranking } = m;
     work.innerHTML = `
       <div class="head"><div><h1>Músicas e artistas</h1><p>Vem dos metadados do stream: cada música que toca na rádio entra no ranking sozinha.</p></div></div>

@@ -1,5 +1,6 @@
 // POST /api/admin — tudo que o painel faz. Senha na variável ADMIN_PASSWORD (Vercel > Settings > Environment Variables).
 import crypto from 'node:crypto';
+import { ZENO_REPORTS, parseZenoReport, zenoPeriodKey } from '../lib/zeno.js';
 import { dbReady, redis, pipeline, getJSON, setJSON, readBody, lastDays, ranking, clip } from '../lib/redis.js';
 
 const same = (a, b) => {
@@ -42,6 +43,31 @@ export default async function handler(req, res) {
         const id = crypto.randomBytes(9).toString('base64url');
         await redis('SET', 'img:' + id, data);
         return res.json({ url: '/api/img?id=' + id });
+      }
+
+      case 'zenoPeriods': {
+        const periods = ((await redis('HKEYS', ZENO_REPORTS)) || []).sort((a, b) =>
+          b.slice(11).localeCompare(a.slice(11)) || b.localeCompare(a)
+        );
+        return res.json({ periods });
+      }
+      case 'zenoReport': {
+        const key = zenoPeriodKey(b.data?.start, b.data?.end);
+        if (!key) return res.status(400).json({ error: 'Período inválido.' });
+        const report = await redis('HGET', ZENO_REPORTS, key);
+        return res.json({ report: report == null ? null : JSON.parse(report) });
+      }
+      case 'saveZenoReport': {
+        let report;
+        try { report = parseZenoReport(b.data); }
+        catch (e) { return res.status(400).json({ error: e.message }); }
+        const key = zenoPeriodKey(report.start, report.end);
+        if (b.edit) {
+          await redis('HSET', ZENO_REPORTS, key, JSON.stringify(report));
+        } else if (!(await redis('HSETNX', ZENO_REPORTS, key, JSON.stringify(report)))) {
+          return res.status(409).json({ error: 'Já existe um relatório nesse período. Abra-o para editar.' });
+        }
+        return res.json({ report });
       }
 
       case 'stats': {
