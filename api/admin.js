@@ -1,0 +1,75 @@
+// POST /api/admin — tudo que o painel faz. Senha na variável ADMIN_PASSWORD (Vercel > Settings > Environment Variables).
+import crypto from 'node:crypto';
+import { dbReady, redis, pipeline, getJSON, setJSON, readBody, lastDays, ranking, clip } from '../lib/redis.js';
+
+const same = (a, b) => {
+  const x = crypto.createHash('sha256').update(String(a)).digest();
+  const y = crypto.createHash('sha256').update(String(b)).digest();
+  return crypto.timingSafeEqual(x, y);
+};
+
+export const config = { api: { bodyParser: { sizeLimit: '4mb' } } };
+
+export default async function handler(req, res) {
+  if (req.method !== 'POST') return res.status(405).end();
+  res.setHeader('Cache-Control', 'no-store');
+  const pass = process.env.ADMIN_PASSWORD;
+  if (!pass) return res.status(503).json({ error: 'Defina a variável ADMIN_PASSWORD na Vercel e faça um novo deploy.' });
+  if (!dbReady()) return res.status(503).json({ error: 'Banco de dados não conectado. Adicione o Upstash for Redis em Vercel > Storage.' });
+  if (!same(req.headers['x-admin-password'] || '', pass)) {
+    await new Promise((r) => setTimeout(r, 600));
+    return res.status(401).json({ error: 'Senha incorreta.' });
+  }
+  const b = await readBody(req);
+  try {
+    switch (b.action) {
+      case 'login': return res.json({ ok: true });
+
+      case 'load': {
+        const [config, schedule, banners, promos] = await pipeline([['GET', 'config'], ['GET', 'schedule'], ['GET', 'banners'], ['GET', 'promos']]);
+        const p = (v) => { try { return v == null ? null : JSON.parse(v); } catch { return null; } };
+        return res.json({ config: p(config), schedule: p(schedule), banners: p(banners), promos: p(promos) });
+      }
+      case 'saveConfig': await setJSON('config', b.data || {}); return res.json({ ok: true });
+      case 'saveSchedule': await setJSON('schedule', b.data); return res.json({ ok: true });
+      case 'saveBanners': await setJSON('banners', Array.isArray(b.data) ? b.data : []); return res.json({ ok: true });
+      case 'savePromos': await setJSON('promos', Array.isArray(b.data) ? b.data : []); return res.json({ ok: true });
+
+      case 'upload': {
+        const data = String(b.data || '');
+        if (!/^data:image\/(jpeg|png|webp|gif);base64,/.test(data)) return res.status(400).json({ error: 'Formato de imagem inválido.' });
+        if (data.length > 3_000_000) return res.status(413).json({ error: 'Imagem muito grande. Use um arquivo menor.' });
+        const id = crypto.randomBytes(9).toString('base64url');
+        await redis('SET', 'img:' + id, data);
+        return res.json({ url: '/api/img?id=' + id });
+      }
+
+      case 'stats': {
+        const days = lastDays(Math.min(Math.max(+b.days || 7, 1), 400));
+        const rows = await pipeline(days.map((d) => ['HGETALL', 'st:' + d]));
+        const out = {};
+        days.forEach((d, i) => { const r = rows[i] || [], o = {}; for (let k = 0; k < r.length; k += 2) o[r[k]] = Number(r[k + 1]); out[d] = o; });
+        return res.json({ days: out });
+      }
+      case 'resetStats': {
+        const keys = lastDays(400).map((d) => 'st:' + d);
+        for (let i = 0; i < keys.length; i += 100) await redis('DEL', ...keys.slice(i, i + 100));
+        return res.json({ ok: true });
+      }
+
+      case 'music': {
+        const recent = (await redis('LRANGE', 'recent', 0, 29)) || [];
+        return res.json({ recent: recent.map((x) => { try { return JSON.parse(x); } catch { return null; } }).filter(Boolean), ranking: await ranking(7) });
+      }
+      case 'artistPhoto': {
+        const name = clip(b.name, 120).toLowerCase();
+        if (!name) return res.status(400).json({ error: 'Artista inválido.' });
+        if (b.url) await redis('HSET', 'artistphoto', name, clip(b.url, 300)); else await redis('HDEL', 'artistphoto', name);
+        return res.json({ ok: true });
+      }
+      default: return res.status(400).json({ error: 'Ação desconhecida.' });
+    }
+  } catch (e) {
+    return res.status(500).json({ error: 'Erro no banco de dados: ' + e.message });
+  }
+}
