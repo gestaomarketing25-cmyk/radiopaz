@@ -64,11 +64,14 @@ export default async function handler(req, res) {
       const cityOnly = slug === 'planaltina';
       const path = category ? '/noticias/editoria/' + category : cityOnly ? '/noticias/planaltina' : '/noticias/ultimas';
       const page = Math.min(10_000, Math.max(1, Number.parseInt(req.query.pagina, 10) || 1));
-      const listing = available ? await editorialList({ category, cityOnly, page }) : { items: [], hasMore: false };
+      const [listing, external] = available ? await Promise.all([
+        editorialList({ category, cityOnly, page }),
+        category && page === 1 ? newsHeadlines(category).then(sortHeadlines).catch(() => []) : []
+      ]) : [{ items: [], hasMore: false }, []];
       if (page > 1 && !listing.items.length) return sendHtml(res, renderError(options), 404);
       const label = category ? categories[category] : cityOnly ? 'Planaltina, Goiás' : 'Últimas notícias';
       const canonical = new URL(path + (page > 1 ? '?pagina=' + page : ''), canonicalBase).href;
-      return sendHtml(res, renderListing({ ...options, ...listing, label, page, path, canonical, current: path }));
+      return sendHtml(res, renderListing({ ...options, ...listing, external, label, page, path, canonical, current: path }));
     }
     if (mode !== 'home') return res.status(404).end();
     if (available) {
