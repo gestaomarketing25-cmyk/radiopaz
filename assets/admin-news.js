@@ -63,7 +63,7 @@ export function viewNews(root, escape, toast) {
       const table = (items, edit) => `<div class="tbl-wrap"><table>
         <thead><tr><th>Matéria</th><th>Editoria</th>${edit ? '<th>Status</th>' : ''}<th>Cliques no período</th><th>Total</th>${edit ? '<th>Ações</th>' : ''}</tr></thead>
         <tbody>${items.map((item) => `<tr><td><b>${e(item.title)}</b></td>
-          <td>${e(item.url ? 'NewsAPI' : categories[item.category])}</td>
+          <td>${e(item.url ? item.provider || 'NewsAPI' : categories[item.category])}</td>
           ${edit ? `<td>${item.published ? 'Publicada' : 'Rascunho'}</td>` : ''}
           <td>${number(item.clicks)}</td><td>${number(item.total)}</td>
           ${edit ? `<td><button class="btn" type="button" data-news-edit="${e(item.slug)}">Editar</button>
