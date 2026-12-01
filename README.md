@@ -37,3 +37,7 @@ ouvintes, no celular e no computador, em até 30 segundos.
 - Formatos de arte: topo (971 × 250), faixa (970 × 90) e lateral (800 × 600). O maior espaço abre a página. Há uma faixa após os destaques, dois espaços laterais e uma faixa inferior. Cada arte aparece apenas nos espaços do formato correspondente.
 - A cada 7 segundos, o rodízio sorteia as artes ativas para os espaços dos respectivos formatos, com transição de opacidade. Uma campanha pode ocupar mais de um formato ao mesmo tempo. Cada arte é exibida em um único espaço por vez. Quando só há uma arte de um formato com dois espaços, ela alterna entre eles. Ao recarregar, o topo evita repetir a última campanha quando houver outra opção. A rotação pausa enquanto um anúncio está com foco.
 - Informe datas de vigência opcionais e um intervalo diário no horário de Brasília. Sem horários, a campanha fica ativa o dia todo. Intervalos que atravessam a meia-noite se estendem até a manhã seguinte.
+
+### API Futebol
+
+A primeira página de Esportes mostra partidas em andamento e classificação do Brasileirão Série A quando `API_FUTEBOL_KEY` está configurada. Salve a chave `live_` como variável sensível na Vercel e faça um novo deploy. O servidor consulta `/v1/ao-vivo` e `/v1/campeonatos/10/tabela`, com cache de dois e trinta minutos, respectivamente. Chaves de teste são recusadas no ambiente de produção.
