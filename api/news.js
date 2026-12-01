@@ -1,4 +1,5 @@
 import { dbReady, readBody } from '../lib/redis.js';
+import { activeNewsAds } from '../lib/news-ads.js';
 import { categories, countClick, editorialList, getArticle, newsHeadlines, popularNews, portalUrl, sortHeadlines, validSlug } from '../lib/news.js';
 import { escapeHtml, renderArticle, renderError, renderHome, renderListing } from '../lib/news-page.js';
 
@@ -30,6 +31,12 @@ export default async function handler(req, res) {
       return res.status(204).end();
     }
     if (req.method !== 'GET' && req.method !== 'HEAD') return res.status(405).end();
+    if (mode === 'ads') {
+      res.setHeader('Cache-Control', 'public, max-age=0, s-maxage=5');
+      const now = new Date();
+      const campaigns = available ? await activeNewsAds(now) : [];
+      return res.json({ campaigns, now: now.getTime() });
+    }
     if (mode === 'widget') {
       res.setHeader('Cache-Control', 'public, max-age=0, s-maxage=15, stale-while-revalidate=30');
       if (!available) return res.json({ url: base, items: [] });
@@ -86,7 +93,7 @@ export default async function handler(req, res) {
   } catch (error) {
     console.error('Portal de notícias:', error.name);
     if (mode === 'widget') return res.status(503).json({ url: base, items: [] });
-    if (mode === 'click' || mode === 'sitemap') return res.status(503).end();
+    if (mode === 'click' || mode === 'sitemap' || mode === 'ads') return res.status(503).end();
     return sendHtml(res, renderError(options, true), 503);
   }
 }

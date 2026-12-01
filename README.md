@@ -30,3 +30,10 @@ ouvintes, no celular e no computador, em até 30 segundos.
 - Defina `THENEWSAPI_TOKEN` como variável sensível de produção na Vercel para ativar **Manchetes do Brasil**. O servidor consulta o endpoint `/v1/news/top` da The News API com `locale=br` e `language=pt`. O portal exibe a manchete, o domínio do veículo, o link original e a imagem quando disponível. A primeira página de Política, Economia, Esportes, Saúde, Cultura, Policial, Educação, Tempo e Brasil mostra notícias externas depois das matérias da rádio. O cache do Brasil é compartilhado com a página inicial e dura 45 minutos. As demais editorias têm cache de 3 horas.
 - Para um endereço próprio, adicione `noticias.<domínio-da-rádio>` como domínio deste projeto na Vercel e configure o DNS indicado pelo painel. Defina `NEWS_PORTAL_URL=https://noticias.<domínio-da-rádio>` e, se a rádio mudar de endereço, `NEWS_RADIO_URL` com o endereço público do site principal. O subdomínio serve a abertura do portal na raiz. O sitemap fica em `/noticias/sitemap.xml`.
 - O comando `npm run build` monta os arquivos estáticos e o PDF.js em `dist/`. O navegador lê o PDF localmente e envia os dados e imagens extraídos usando a API autenticada do painel.
+
+### Publicidade nas páginas de notícias
+
+- A aba **Publicidade nas notícias** cadastra campanhas para a página inicial do portal, editorias e matérias. Envie PNG, JPEG ou WebP e informe um link de destino se desejar.
+- Formatos de arte: topo (971 × 250), faixa (970 × 90) e lateral (800 × 600). O maior espaço abre a página. Há uma faixa após os destaques, dois espaços laterais e uma faixa inferior. Preencha os três formatos para que cada campanha tenha uma arte ajustada ao mudar de posição.
+- O rodízio dura 10 segundos por exibição e troca os criativos com transição de opacidade. Os espaços são preenchidos conforme a quantidade de campanhas no ar. A rotação pausa enquanto o leitor interage com um anúncio.
+- Informe datas de vigência opcionais e um intervalo diário no horário de Brasília. Sem horários, a campanha fica ativa o dia todo. Intervalos que atravessam a meia-noite se estendem até a manhã seguinte.
