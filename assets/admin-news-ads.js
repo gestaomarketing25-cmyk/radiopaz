@@ -57,7 +57,7 @@ export async function viewNewsAds(marker, { admin, escape: e, upload, toast }) {
         <label class="f">Termina às<input name="untilTime" class="inp" type="time" value="${e(campaign.untilTime)}"></label>
       </div>
       <p class="hint">Horário de Brasília. Deixe os dois horários em branco para exibir o dia todo. Um intervalo como 22h–6h continua após a meia-noite.</p>
-      <h3>Artes</h3><p class="hint">Envie os formatos em que deseja aparecer. Cada arte é exibida apenas nos espaços do tamanho correspondente.</p>
+      <h3>Artes</h3><p class="hint">Envie os formatos em que deseja aparecer. Cada arte entra no sorteio dos espaços do próprio formato. Uma campanha pode aparecer em mais de um formato ao mesmo tempo.</p>
       ${formats.map(([key, label, width, height]) => `<div class="news-ad-art">
         <label class="f">${label} · ${width} × ${height} px
           <input class="inp" type="file" name="${key}" accept="image/jpeg,image/png,image/webp">
