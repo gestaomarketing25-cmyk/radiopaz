@@ -2,5 +2,13 @@
   "name": "radio-paz-fm",
   "private": true,
   "type": "module",
-  "engines": { "node": ">=18" }
+  "engines": {
+    "node": ">=18"
+  },
+  "dependencies": {
+    "pdfjs-dist": "5.7.284"
+  },
+  "scripts": {
+    "build": "node scripts/build.mjs"
+  }
 }

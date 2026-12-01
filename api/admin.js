@@ -1,5 +1,6 @@
 // POST /api/admin — tudo que o painel faz. Senha na variável ADMIN_PASSWORD (Vercel > Settings > Environment Variables).
 import crypto from 'node:crypto';
+import { getArticle, newsroom, saveArticle } from '../lib/news.js';
 import { ZENO_REPORTS, parseZenoReport, zenoPeriodKey } from '../lib/zeno.js';
 import { dbReady, redis, pipeline, getJSON, setJSON, readBody, lastDays, ranking, clip } from '../lib/redis.js';
 
@@ -43,6 +44,22 @@ export default async function handler(req, res) {
         const id = crypto.randomBytes(9).toString('base64url');
         await redis('SET', 'img:' + id, data);
         return res.json({ url: '/api/img?id=' + id });
+      }
+
+      case 'newsList': return res.json(await newsroom(b.data?.days === 30 ? 30 : 7, Math.min(10_000, Math.max(1, Number.parseInt(b.data?.page, 10) || 1))));
+      case 'newsArticle': {
+        const article = await getArticle(b.data?.slug, true);
+        return article ? res.json({ article }) : res.status(404).json({ error: 'Matéria não encontrada.' });
+      }
+      case 'saveNews': {
+        let article;
+        try { article = await saveArticle(b.data || {}); }
+        catch (error) {
+          if (/^(Preencha|Envie|Foto)/.test(error.message)) return res.status(400).json({ error: error.message });
+          throw error;
+        }
+        if (!article) return res.status(409).json({ error: 'Este endereço já existe ou a matéria mudou. Abra a versão atual antes de salvar.' });
+        return res.json({ article });
       }
 
       case 'zenoPeriods': {
