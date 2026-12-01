@@ -34,7 +34,7 @@ export default async function handler(req, res) {
     }
     if (req.method !== 'GET' && req.method !== 'HEAD') return res.status(405).end();
     if (mode === 'futebol') {
-      const data = await footballPanel();
+      const data = await footballPanel(req.query.competicao);
       return data ? sendHtml(res, renderFootballData(data)) : res.status(404).end();
     }
     if (mode === 'ads') {
@@ -80,7 +80,7 @@ export default async function handler(req, res) {
       const [listing, external, football] = available ? await Promise.all([
         editorialList({ category, cityOnly, page }),
         category && page === 1 ? newsHeadlines(category).then(sortHeadlines).catch(() => []) : [],
-        category === 'esportes' && page === 1 ? footballPanel().catch(() => null) : null
+        category === 'esportes' && page === 1 ? footballPanel(req.query.competicao).catch(() => null) : null
       ]) : [{ items: [], hasMore: false }, [], null];
       if (page > 1 && !listing.items.length) return sendHtml(res, renderError(options), 404);
       const label = category ? categories[category] : cityOnly ? 'Planaltina, Goiás' : 'Últimas notícias';

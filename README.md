@@ -38,6 +38,6 @@ ouvintes, no celular e no computador, em até 30 segundos.
 - A cada 7 segundos, o rodízio sorteia as artes ativas para os espaços dos respectivos formatos, com transição de opacidade. Uma campanha pode ocupar mais de um formato ao mesmo tempo. Cada arte é exibida em um único espaço por vez. Quando só há uma arte de um formato com dois espaços, ela alterna entre eles. Ao recarregar, o topo evita repetir a última campanha quando houver outra opção. A rotação pausa enquanto um anúncio está com foco.
 - Informe datas de vigência opcionais e um intervalo diário no horário de Brasília. Sem horários, a campanha fica ativa o dia todo. Intervalos que atravessam a meia-noite se estendem até a manhã seguinte.
 
-### API Futebol
+### Tabelas de futebol
 
-A primeira página de Esportes mostra partidas em andamento e classificação do Brasileirão Série A quando `API_FUTEBOL_KEY` está configurada. Salve a chave `live_` como variável sensível na Vercel e faça um novo deploy. O servidor consulta `/v1/ao-vivo` e `/v1/campeonatos/10/tabela`, com cache de dois e trinta minutos, respectivamente. Chaves de teste são recusadas no ambiente de produção.
+Esportes exibe Série A, Série B, Série C, Copa do Brasil, Carioca, Paulistão e Mineiro. A tabela é extraída do HTML público do ge, com a classificação ou confrontos da fase publicada. Cada competição é consultada a cada 15 minutos conforme recebe visitas, e a página aberta solicita atualizações no mesmo intervalo. A última consulta bem-sucedida fica visível em caso de falha temporária da fonte. Não exige conta nem chave de API.
