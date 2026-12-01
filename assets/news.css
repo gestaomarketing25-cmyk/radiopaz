@@ -139,3 +139,23 @@ figcaption{font-size:.83rem;color:var(--muted);margin-top:8px}
   .news-ad-rail .news-ad-side{margin-inline:auto}
 }
 @media(prefers-reduced-motion:reduce){.news-ad-visual{transition:none}}
+
+.football-panel{padding:25px 0 35px;border-top:1px solid var(--line)}
+.football-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:20px;align-items:start}
+.football-card{padding:18px;border:1px solid var(--line);border-radius:12px;min-width:0}
+.football-card h3{margin:0 0 14px}
+.football-games{list-style:none;margin:0;padding:0}
+.football-games>li{padding:12px 0;border-top:1px solid var(--line)}
+.football-games .kicker{margin:0 0 6px}
+.football-team{display:flex;gap:7px;align-items:center}
+.football-team img{object-fit:contain;flex:none}
+.football-score{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:9px;align-items:center;font-size:.9rem}
+.football-score .football-team:last-child{flex-direction:row-reverse;text-align:right}
+.football-score strong{white-space:nowrap}
+.football-updated{font-size:.75rem;color:var(--muted);margin:10px 0 0}
+.football-table{overflow-x:auto;max-height:355px}
+.football-table table{width:100%;border-collapse:collapse;font-size:.88rem}
+.football-table th,.football-table td{padding:8px;border-bottom:1px solid var(--line);text-align:center}
+.football-table thead th{position:sticky;top:0;background:var(--surface)}
+.football-table th:nth-child(2){text-align:left}
+@media(max-width:780px){.football-grid{grid-template-columns:1fr}}

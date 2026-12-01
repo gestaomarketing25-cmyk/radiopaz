@@ -1,5 +1,7 @@
 import { dbReady, readBody } from '../lib/redis.js';
 import { activeNewsAds } from '../lib/news-ads.js';
+import { footballPanel } from '../lib/news-football.js';
+import { renderFootballData } from '../lib/news-football-page.js';
 import { categories, countClick, editorialList, getArticle, newsHeadlines, popularNews, portalUrl, sortHeadlines, validSlug } from '../lib/news.js';
 import { escapeHtml, renderArticle, renderError, renderHome, renderListing } from '../lib/news-page.js';
 
@@ -31,6 +33,10 @@ export default async function handler(req, res) {
       return res.status(204).end();
     }
     if (req.method !== 'GET' && req.method !== 'HEAD') return res.status(405).end();
+    if (mode === 'futebol') {
+      const data = await footballPanel();
+      return data ? sendHtml(res, renderFootballData(data)) : res.status(404).end();
+    }
     if (mode === 'ads') {
       res.setHeader('Cache-Control', 'public, max-age=0, s-maxage=5');
       const now = new Date();
@@ -71,14 +77,15 @@ export default async function handler(req, res) {
       const cityOnly = slug === 'planaltina';
       const path = category ? '/noticias/editoria/' + category : cityOnly ? '/noticias/planaltina' : '/noticias/ultimas';
       const page = Math.min(10_000, Math.max(1, Number.parseInt(req.query.pagina, 10) || 1));
-      const [listing, external] = available ? await Promise.all([
+      const [listing, external, football] = available ? await Promise.all([
         editorialList({ category, cityOnly, page }),
-        category && page === 1 ? newsHeadlines(category).then(sortHeadlines).catch(() => []) : []
-      ]) : [{ items: [], hasMore: false }, []];
+        category && page === 1 ? newsHeadlines(category).then(sortHeadlines).catch(() => []) : [],
+        category === 'esportes' && page === 1 ? footballPanel().catch(() => null) : null
+      ]) : [{ items: [], hasMore: false }, [], null];
       if (page > 1 && !listing.items.length) return sendHtml(res, renderError(options), 404);
       const label = category ? categories[category] : cityOnly ? 'Planaltina, Goiás' : 'Últimas notícias';
       const canonical = new URL(path + (page > 1 ? '?pagina=' + page : ''), canonicalBase).href;
-      return sendHtml(res, renderListing({ ...options, ...listing, external, label, page, path, canonical, current: path }));
+      return sendHtml(res, renderListing({ ...options, ...listing, external, football, label, page, path, canonical, current: path }));
     }
     if (mode !== 'home') return res.status(404).end();
     if (available) {
@@ -93,7 +100,7 @@ export default async function handler(req, res) {
   } catch (error) {
     console.error('Portal de notícias:', error.name);
     if (mode === 'widget') return res.status(503).json({ url: base, items: [] });
-    if (mode === 'click' || mode === 'sitemap' || mode === 'ads') return res.status(503).end();
+    if (mode === 'click' || mode === 'sitemap' || mode === 'ads' || mode === 'futebol') return res.status(503).end();
     return sendHtml(res, renderError(options, true), 503);
   }
 }
