@@ -1,4 +1,11 @@
 (() => {
+  document.addEventListener('error', (event) => {
+    if (event.target.matches?.('[data-headline-image]')) event.target.remove();
+  }, true);
+  document.querySelectorAll('[data-headline-image]').forEach((image) => {
+    if (image.complete && !image.naturalWidth) image.remove();
+  });
+
   function count(id) {
     let visitor;
     try {
