@@ -10,68 +10,58 @@ const topCampaignKey = 'radio-paz:last-news-top-ad';
 let campaigns = [];
 let clockOffset = Date.now() - performance.now();
 let round = 0;
-let startingTop = null;
 let nextRotation = 0;
 let fetching = false;
 let requested = '';
+let lastDraw = '';
 let revision = 0;
 
 const currentTime = () => new Date(clockOffset + performance.now());
 const activeCampaigns = () => campaigns.filter((campaign) => adIsOnAir(campaign, currentTime()));
 
-function rotate(items, start) {
-  const index = start % items.length;
-  return items.length ? [...items.slice(index), ...items.slice(0, index)] : [];
-}
-
-function orderTop(eligible) {
-  if (!eligible.length) return [];
-  if (startingTop === null) {
-    let previous;
-    try { previous = localStorage.getItem(topCampaignKey); } catch {}
-    const index = eligible.findIndex(({ id }) => id === previous);
-    startingTop = eligible[(index + 1) % eligible.length].id;
+function shuffle(items) {
+  const result = [...items];
+  for (let index = result.length - 1; index > 0; index--) {
+    const selected = Math.floor(Math.random() * (index + 1));
+    [result[index], result[selected]] = [result[selected], result[index]];
   }
-  const start = eligible.findIndex(({ id }) => id === startingTop);
-  return rotate(eligible, Math.max(0, start) + round);
+  return result;
 }
 
 function planRotation(active) {
-  const sizes = slots.map(({ element }) => element.dataset.adFormat);
-  const pools = new Map([...new Set(sizes)].map((size) => {
-    const eligible = active.filter(({ art }) => art[size]);
-    return [size, size === 'large' ? orderTop(eligible) : rotate(eligible, round)];
-  }));
-  const assigned = new Map();
-  const occupied = new Map();
-  const top = pools.get(sizes[0])?.[0];
-  if (top) {
-    assigned.set(0, top);
-    occupied.set(top.id, 0);
+  const plan = Array(slots.length).fill(null);
+  const groups = new Map();
+  const used = new Set();
+  for (const slot of slots) {
+    const format = slot.element.dataset.adFormat;
+    if (!groups.has(format)) groups.set(format, []);
+    groups.get(format).push(slot);
   }
 
-  // Reassign a smaller slot if that lets another campaign fill it without
-  // repeating a campaign or taking the scheduled creative away from the top.
-  function assign(index, tried) {
-    for (const candidate of pools.get(sizes[index])) {
-      if (tried.has(candidate.id)) continue;
-      tried.add(candidate.id);
-      const previous = occupied.get(candidate.id);
-      if (previous === 0 || (previous !== undefined && !assign(previous, tried))) continue;
-      assigned.set(index, candidate);
-      occupied.set(candidate.id, index);
-      return true;
+  for (const [format, positions] of groups) {
+    const byArt = new Map(active.filter(({ art }) => art[format] && !used.has(art[format]))
+      .map((campaign) => [campaign.art[format], campaign]));
+    const candidates = shuffle(byArt.values());
+    if (!candidates.length) continue;
+
+    // A single artwork can reach both positions of the same format over
+    // successive rounds without being shown twice at once.
+    const first = candidates.length < positions.length ? round % positions.length : 0;
+    for (let i = 0; i < positions.length && candidates.length; i++) {
+      const slot = positions[(first + i) % positions.length];
+      let previousTop;
+      if (format === 'large' && !slot.current) {
+        try { previousTop = localStorage.getItem(topCampaignKey); } catch {}
+      }
+      const alternate = candidates.findIndex((campaign) => campaign.id !== previousTop
+        && campaign.art[format] !== slot.current?.src);
+      const [campaign] = candidates.splice(Math.max(0, alternate), 1);
+      const src = campaign.art[format];
+      used.add(src);
+      plan[slots.indexOf(slot)] = { campaign, src, key: JSON.stringify([campaign.id, src, campaign.name, campaign.link]) };
     }
-    return false;
   }
-
-  for (let index = 1; index < slots.length; index++) assign(index, new Set());
-  return sizes.map((size, index) => {
-    const campaign = assigned.get(index);
-    if (!campaign) return null;
-    const src = campaign.art[size];
-    return { campaign, src, key: JSON.stringify([campaign.id, src, campaign.name, campaign.link]) };
-  });
+  return plan;
 }
 
 async function prepareCreative({ campaign, src }) {
@@ -163,6 +153,9 @@ function render() {
     if (slot.current && !activeIds.has(slot.current.campaign.id)) clearSlot(slot);
   });
 
+  const draw = JSON.stringify([round, active.map(({ id, art, name, link }) => [id, art, name, link])]);
+  if (draw === lastDraw) return;
+  lastDraw = draw;
   const plan = planRotation(active);
   const signature = JSON.stringify(plan.map((item) => item?.key));
   if (signature === requested) return;
