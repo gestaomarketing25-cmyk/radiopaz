@@ -164,3 +164,17 @@ figcaption{font-size:.83rem;color:var(--muted);margin-top:8px}
 .football-fixtures li>p{font-size:.78rem;margin:0 0 6px}
 .football-fixtures .football-score{max-width:620px}
 .football-fixtures .football-score+p{margin:6px 0 0}
+
+.listing-heading{padding-bottom:0}
+.football-overview{display:grid;grid-template-columns:minmax(0,1.12fr) minmax(0,1fr);gap:24px}
+.football-results{min-width:0;border-left:1px solid var(--line);padding-left:24px}
+.football-results h4{margin:0 0 10px}
+.football-results .football-fixtures{max-height:355px;overflow:auto}
+.football-result-count{font-size:.8rem;margin:10px 0}
+.football-filter{display:flex;align-items:center;flex-wrap:wrap;gap:8px;font-size:.85rem;font-weight:700}
+.football-filter[hidden],.football-fixtures [hidden]{display:none}
+.football-filter select{max-width:100%;border:1px solid var(--line);border-radius:6px;padding:6px 10px;font:inherit;color:var(--ink);background:var(--surface)}
+@media(max-width:760px){
+  .football-overview{grid-template-columns:minmax(0,1fr)}
+  .football-results{border-left:0;border-top:1px solid var(--line);padding:16px 0 0}
+}
