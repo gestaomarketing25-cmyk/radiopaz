@@ -172,6 +172,14 @@ button{font:inherit;color:inherit}
 .song span{display:block;font-size:13px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 
 
+.news-widget-link{color:var(--cyan);font-size:13px;font-weight:800;text-underline-offset:3px}
+.news-widget-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,170px),1fr));gap:12px}
+.news-widget-cards>a,.news-widget-cards>p{margin:0;padding:15px;border:1px solid var(--line);border-top:3px solid var(--electric);border-radius:12px;background:var(--card);text-decoration:none}
+.news-widget-cards>p{grid-column:1/-1;color:var(--muted)}
+.news-widget-cards a:is(:hover,:focus-visible) strong{text-decoration:underline;text-underline-offset:3px}
+.news-widget-cards img{display:block;width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:7px;margin-bottom:8px}
+.news-widget-cards small,.news-widget-cards strong{display:block}
+.news-widget-cards small{color:var(--muted);margin-bottom:4px}
 /* ---------- promoções ---------- */
 .promos{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:18px}
 .promo{display:grid;grid-template-columns:132px minmax(0,1fr);gap:16px;align-items:start;border-radius:var(--r-lg);padding:14px;
@@ -351,6 +359,12 @@ footer a{color:var(--muted)}
         <div class="promos" id="promos"></div>
       </section>
 
+      <section aria-labelledby="h-city-news" id="city-news">
+        <div class="h-sec"><h2 id="h-city-news">Notícias <em>da Cidade</em></h2>
+          <a class="news-widget-link" href="/noticias">Acessar portal <span aria-hidden="true">→</span></a></div>
+        <div class="news-widget-cards"><p>Acompanhe as notícias de Planaltina, Goiás, no portal da Rádio Paz.</p></div>
+      </section>
+
       <section aria-labelledby="h-art">
         <div class="h-sec"><h2 id="h-art">Artistas <em>populares</em></h2><span class="meta" id="artMeta">mais tocados nos últimos 7 dias</span></div>
         <ol class="artists" id="artists"></ol>
@@ -453,5 +467,6 @@ footer a{color:var(--muted)}
 </script>
 <script src="assets/core.js"></script>
 <script src="assets/site.js"></script>
+<script src="/assets/news-widget.js" defer></script>
 </body>
 </html>

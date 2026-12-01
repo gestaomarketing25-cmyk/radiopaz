@@ -50,7 +50,15 @@
   };
 
   /* ---------- rotas ---------- */
-  const views = { relatorios: viewReports, audiencia: () => R.viewAudience(work, esc), banners: viewBanners, promocoes: viewPromos, programacao: viewSchedule, musicas: viewMusic, ajustes: viewSettings };
+  const views = { relatorios: viewReports, audiencia: () => R.viewAudience(work, esc), banners: viewBanners, promocoes: viewPromos, noticias: () => {
+    const marker = document.createElement('p');
+    marker.className = 'hint';
+    marker.textContent = 'Carregando Notícias da Cidade…';
+    work.append(marker);
+    import('./admin-news.js').then(({ viewNews }) => {
+      if (work.contains(marker)) viewNews(work, esc, toast);
+    }).catch(() => { if (work.contains(marker)) marker.textContent = 'Não foi possível abrir o painel de notícias.'; });
+  }, programacao: viewSchedule, musicas: viewMusic, ajustes: viewSettings };
   function route() {
     const v = views[location.hash.slice(1)] ? location.hash.slice(1) : 'relatorios';
     $$('.nav button').forEach((b) => b.setAttribute('aria-current', b.dataset.view === v ? 'page' : 'false'));

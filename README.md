@@ -20,3 +20,13 @@ ouvintes, no celular e no computador, em até 30 segundos.
 - `assets/core.js` — programação padrão (PDF), horário de Brasília, metadados
 - `api/` — funções da Vercel (estado público, painel, contagem de cliques, músicas tocadas, imagens)
 - `lib/redis.js` — acesso ao Upstash Redis
+
+## Notícias da Cidade
+
+- Portal: `/noticias`. Editorias em `/noticias/editoria/<editoria>` e matérias em `/noticias/<slug>`.
+- Acesse a aba **Notícias** em `/admin.html#noticias`. Ela reutiliza a senha e o Upstash do site. A aba publica PDFs, permite corrigir e retirar matérias do ar, e mostra cliques, atividade diária e ranking de 7 ou 30 dias.
+- Importe o PDF editorial com texto selecionável e fotos incorporadas. O modelo da redação usa categoria, título, linha fina, autoria e local, seguidos da matéria. O bloco “NOTAS EDITORIAIS • NÃO PUBLICAR” fornece título SEO, meta descrição, slug, tags e fontes. As notas internas ficam fora do texto público. A primeira foto vira capa. PDFs só com páginas digitalizadas precisam de OCR ou preenchimento manual.
+- O ranking público conta aberturas de matérias e cliques nas manchetes externas. A mesma matéria é contada uma vez por navegador em uma janela de 30 minutos. A abertura conserva a prioridade de Planaltina-GO e ordena seus destaques por engajamento dos últimos sete dias, completando com as mais recentes.
+- Defina `NEWSAPI_KEY` como variável sensível de produção na Vercel para ativar **Manchetes do Brasil**. As consultas tentam `sources=google-news-br` e usam `country=br` se necessário. A chave fica no servidor. A API fornece manchetes com atribuição e link para o veículo original.
+- Para um endereço próprio, adicione `noticias.<domínio-da-rádio>` como domínio deste projeto na Vercel e configure o DNS indicado pelo painel. Defina `NEWS_PORTAL_URL=https://noticias.<domínio-da-rádio>` e, se a rádio mudar de endereço, `NEWS_RADIO_URL` com o endereço público do site principal. O subdomínio serve a abertura do portal na raiz. O sitemap fica em `/noticias/sitemap.xml`.
+- O comando `npm run build` monta os arquivos estáticos e o PDF.js em `dist/`. O navegador lê o PDF localmente e envia os dados e imagens extraídos usando a API autenticada do painel.
