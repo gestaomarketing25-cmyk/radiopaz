@@ -197,6 +197,12 @@ textarea.inp{resize:vertical;min-height:70px;font:inherit;font-size:14px}
 }
 @media (max-width:480px){ .kpi b{font-size:24px} .nav button svg{display:none} }
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+.news-ad-art{display:grid;gap:6px;margin-bottom:14px;justify-items:start}
+.news-ad-art .f{width:100%;margin-bottom:0}
+.news-ad-art img{width:auto;max-width:min(100%,300px);max-height:130px;border-radius:5px}
+.news-ad-actions{margin-top:14px}
+.news-ad-dates{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 14px}
+@media(max-width:480px){.news-ad-dates{grid-template-columns:1fr}}
 </style>
 <link rel="stylesheet" href="/assets/admin-news.css">
 </head>
@@ -221,6 +227,7 @@ textarea.inp{resize:vertical;min-height:70px;font:inherit;font-size:14px}
     <button data-view="banners"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="m2 15 5-4 4 3 4-4 7 6"/></svg>Banners</button>
     <button data-view="promocoes"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 12v9H4v-9M2 7h20v5H2zM12 21V7M12 7H7.5a2.5 2.5 0 1 1 0-5C11 2 12 7 12 7zM12 7h4.5a2.5 2.5 0 1 0 0-5C13 2 12 7 12 7z"/></svg>Promoções</button>
     <button data-view="noticias"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M8 9h8m-8 4h8m-8 3h5"/></svg>Notícias</button>
+    <button data-view="publicidade"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M7 10h10m-10 4h6"/></svg>Publicidade nas notícias</button>
     <button data-view="programacao"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 9h18M8 2v4M16 2v4"/></svg>Programação</button>
     <button data-view="musicas"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>Músicas e artistas</button>
     <button data-view="ajustes"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/></svg>Stream e contato</button>

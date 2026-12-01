@@ -10,6 +10,7 @@
     { "source": "/noticias/editoria/:category", "destination": "/api/news?mode=listing&category=:category" },
     { "source": "/noticias/sitemap.xml", "destination": "/api/news?mode=sitemap" },
     { "source": "/noticias/:slug", "destination": "/api/news?mode=article&slug=:slug" },
+    { "source": "/api/news-ads", "destination": "/api/news?mode=ads" },
     { "source": "/api/news-click", "destination": "/api/news?mode=click" },
     { "source": "/api/news-widget", "destination": "/api/news?mode=widget" }
   ]

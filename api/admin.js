@@ -1,6 +1,7 @@
 // POST /api/admin — tudo que o painel faz. Senha na variável ADMIN_PASSWORD (Vercel > Settings > Environment Variables).
 import crypto from 'node:crypto';
 import { getArticle, newsroom, saveArticle } from '../lib/news.js';
+import { listNewsAds, NewsAdError, putNewsAd } from '../lib/news-ads.js';
 import { ZENO_REPORTS, parseZenoReport, zenoPeriodKey } from '../lib/zeno.js';
 import { dbReady, redis, pipeline, getJSON, setJSON, readBody, lastDays, ranking, clip } from '../lib/redis.js';
 
@@ -44,6 +45,15 @@ export default async function handler(req, res) {
         const id = crypto.randomBytes(9).toString('base64url');
         await redis('SET', 'img:' + id, data);
         return res.json({ url: '/api/img?id=' + id });
+      }
+
+      case 'newsAdsList': return res.json({ campaigns: await listNewsAds() });
+      case 'newsAdSave': {
+        try { return res.json({ campaign: await putNewsAd(b.data || {}) }); }
+        catch (error) {
+          if (error instanceof NewsAdError) return res.status(error.status).json({ error: error.message });
+          throw error;
+        }
       }
 
       case 'newsList': return res.json(await newsroom(b.data?.days === 30 ? 30 : 7, Math.min(10_000, Math.max(1, Number.parseInt(b.data?.page, 10) || 1))));
