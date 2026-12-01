@@ -34,6 +34,6 @@ ouvintes, no celular e no computador, em até 30 segundos.
 ### Publicidade nas páginas de notícias
 
 - A aba **Publicidade nas notícias** cadastra campanhas para a página inicial do portal, editorias e matérias. Envie PNG, JPEG ou WebP e informe um link de destino se desejar.
-- Formatos de arte: topo (971 × 250), faixa (970 × 90) e lateral (800 × 600). O maior espaço abre a página. Há uma faixa após os destaques, dois espaços laterais e uma faixa inferior. Preencha os três formatos para que cada campanha tenha uma arte ajustada ao mudar de posição.
-- O rodízio dura 10 segundos por exibição e troca os criativos com transição de opacidade. Os espaços são preenchidos conforme a quantidade de campanhas no ar. A rotação pausa enquanto o leitor interage com um anúncio.
+- Formatos de arte: topo (971 × 250), faixa (970 × 90) e lateral (800 × 600). O maior espaço abre a página. Há uma faixa após os destaques, dois espaços laterais e uma faixa inferior. Cada arte aparece apenas nos espaços do formato correspondente.
+- O rodízio troca os criativos no próprio espaço a cada 7 segundos, com transição de opacidade. Cada campanha aparece em um espaço por vez. Ao recarregar, o topo alterna entre as campanhas com arte de topo. A rotação pausa enquanto um anúncio está com foco.
 - Informe datas de vigência opcionais e um intervalo diário no horário de Brasília. Sem horários, a campanha fica ativa o dia todo. Intervalos que atravessam a meia-noite se estendem até a manhã seguinte.
