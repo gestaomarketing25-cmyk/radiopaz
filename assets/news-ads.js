@@ -5,12 +5,12 @@ const slots = [...document.querySelectorAll('[data-ad-position]')]
   .map((element) => ({ element, visual: element.querySelector('.news-ad-visual'), current: null }));
 
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
-const rotationMs = 10_000;
+const rotationMs = 7_000;
 const topCampaignKey = 'radio-paz:last-news-top-ad';
 let campaigns = [];
 let clockOffset = Date.now() - performance.now();
 let round = 0;
-let startingCampaign = null;
+let startingTop = null;
 let nextRotation = 0;
 let fetching = false;
 let requested = '';
@@ -19,29 +19,57 @@ let revision = 0;
 const currentTime = () => new Date(clockOffset + performance.now());
 const activeCampaigns = () => campaigns.filter((campaign) => adIsOnAir(campaign, currentTime()));
 
-function orderCampaigns(active) {
-  if (!active.length) return active;
-  if (startingCampaign === null) {
+function rotate(items, start) {
+  const index = start % items.length;
+  return items.length ? [...items.slice(index), ...items.slice(0, index)] : [];
+}
+
+function orderTop(eligible) {
+  if (!eligible.length) return [];
+  if (startingTop === null) {
     let previous;
     try { previous = localStorage.getItem(topCampaignKey); } catch {}
-    const index = active.findIndex(({ id }) => id === previous);
-    startingCampaign = active[(index + 1) % active.length].id;
+    const index = eligible.findIndex(({ id }) => id === previous);
+    startingTop = eligible[(index + 1) % eligible.length].id;
   }
-  const start = active.findIndex(({ id }) => id === startingCampaign);
-  return start > 0 ? [...active.slice(start), ...active.slice(0, start)] : active;
+  const start = eligible.findIndex(({ id }) => id === startingTop);
+  return rotate(eligible, Math.max(0, start) + round);
 }
 
 function planRotation(active) {
-  const plan = Array(slots.length).fill(null);
-  for (let index = 0; index < Math.min(active.length, slots.length); index++) {
-    if (active.length <= slots.length) plan[(index + round) % slots.length] = active[index];
-    else plan[index] = active[(index + round) % active.length];
+  const sizes = slots.map(({ element }) => element.dataset.adFormat);
+  const pools = new Map([...new Set(sizes)].map((size) => {
+    const eligible = active.filter(({ art }) => art[size]);
+    return [size, size === 'large' ? orderTop(eligible) : rotate(eligible, round)];
+  }));
+  const assigned = new Map();
+  const occupied = new Map();
+  const top = pools.get(sizes[0])?.[0];
+  if (top) {
+    assigned.set(0, top);
+    occupied.set(top.id, 0);
   }
 
-  return plan.map((campaign, index) => {
+  // Reassign a smaller slot if that lets another campaign fill it without
+  // repeating a campaign or taking the scheduled creative away from the top.
+  function assign(index, tried) {
+    for (const candidate of pools.get(sizes[index])) {
+      if (tried.has(candidate.id)) continue;
+      tried.add(candidate.id);
+      const previous = occupied.get(candidate.id);
+      if (previous === 0 || (previous !== undefined && !assign(previous, tried))) continue;
+      assigned.set(index, candidate);
+      occupied.set(candidate.id, index);
+      return true;
+    }
+    return false;
+  }
+
+  for (let index = 1; index < slots.length; index++) assign(index, new Set());
+  return sizes.map((size, index) => {
+    const campaign = assigned.get(index);
     if (!campaign) return null;
-    const { art } = campaign;
-    const src = art[slots[index].element.dataset.adFormat] || art.large || art.side || art.strip;
+    const src = campaign.art[size];
     return { campaign, src, key: JSON.stringify([campaign.id, src, campaign.name, campaign.link]) };
   });
 }
@@ -135,7 +163,7 @@ function render() {
     if (slot.current && !activeIds.has(slot.current.campaign.id)) clearSlot(slot);
   });
 
-  const plan = planRotation(orderCampaigns(active));
+  const plan = planRotation(active);
   const signature = JSON.stringify(plan.map((item) => item?.key));
   if (signature === requested) return;
   requested = signature;
