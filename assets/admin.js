@@ -202,8 +202,8 @@
           <div class="row" style="justify-content:space-between">
             <label class="switch"><input type="checkbox" data-f="active" ${b.active ? 'checked' : ''}>${b.active ? 'No ar' : 'Pausado'}</label>
             <div class="row">
-              <button class="btn sm ghost" data-mv="-1" ${i === 0 ? 'disabled' : ''} aria-label="Subir">↑</button>
-              <button class="btn sm ghost" data-mv="1" ${i === list.length - 1 ? 'disabled' : ''} aria-label="Descer">↓</button>
+              <button class="btn sm ghost" data-mv="-1" ${i === 0 ? 'disabled' : ''} aria-label="Subir">Subir</button>
+              <button class="btn sm ghost" data-mv="1" ${i === list.length - 1 ? 'disabled' : ''} aria-label="Descer">Descer</button>
               <span class="del"><button class="btn sm danger" data-del>Excluir</button></span>
             </div>
           </div>
@@ -271,8 +271,8 @@
           <div class="row" style="justify-content:space-between">
             <label class="switch"><input type="checkbox" data-active ${p.active ? 'checked' : ''}>${p.active ? 'Ativa' : 'Pausada'}</label>
             <div class="row">
-              <button class="btn sm ghost" data-mv="-1" ${i === 0 ? 'disabled' : ''} aria-label="Subir">↑</button>
-              <button class="btn sm ghost" data-mv="1" ${i === list.length - 1 ? 'disabled' : ''} aria-label="Descer">↓</button>
+              <button class="btn sm ghost" data-mv="-1" ${i === 0 ? 'disabled' : ''} aria-label="Subir">Subir</button>
+              <button class="btn sm ghost" data-mv="1" ${i === list.length - 1 ? 'disabled' : ''} aria-label="Descer">Descer</button>
               <span class="del"><button class="btn sm danger" data-del>Excluir</button></span>
             </div>
           </div>
@@ -392,7 +392,7 @@
         <div class="card"><h2>Player ao vivo (Zeno)</h2>
           <label class="f">Link do stream<input class="inp" id="streamUrl" type="url" placeholder="https://stream.zeno.fm/xxxxxxxxxxxx" value="${esc(c.streamUrl)}"></label>
           <div class="mount" id="mountInfo"></div>
-          <p class="hint" style="margin-top:8px">No painel da Zeno: <b>Stations → Rádio Paz FM → Stream URL</b>. O mesmo código alimenta os metadados (música, artista e capa) em tempo real.</p>
+          <p class="hint" style="margin-top:8px">No painel da Zeno, abra <b>Stations</b>, selecione <b>Rádio Paz FM</b> e copie a <b>Stream URL</b>. O mesmo código alimenta os metadados (música, artista e capa) em tempo real.</p>
           <div class="row" style="margin-top:12px"><button class="btn" type="button" id="test">▶ Testar o áudio</button><span class="hint" id="testMsg"></span></div>
         </div>
         <div class="card"><h2>Contato</h2>
@@ -411,7 +411,7 @@
           <p class="hint" style="margin-top:8px">Deixe em branco para esconder do site.</p>
         </div>
         <div><button class="btn pri" type="submit">Salvar alterações</button></div>
-        <p class="hint">A senha do painel fica na Vercel, em Settings → Environment Variables → <b>ADMIN_PASSWORD</b>.</p>
+        <p class="hint">Na Vercel, abra Settings e encontre <b>ADMIN_PASSWORD</b> em Environment Variables.</p>
       </form>`;
     const mi = () => { const v = $('#streamUrl').value, m = mountFromUrl(v), el = $('#mountInfo'); el.className = 'mount ' + (m ? 'ok' : v ? 'bad' : ''); el.textContent = m ? '✓ Código da estação: ' + m + ' (metadados ativos)' : v ? 'Esse link não parece ser da Zeno. Ele deve começar com https://stream.zeno.fm/' : ''; };
     $('#streamUrl').addEventListener('input', mi); mi();

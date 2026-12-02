@@ -20,7 +20,7 @@ export async function viewNewsAds(marker, { admin, escape: e, upload, toast }) {
   marker.innerHTML = `
     <div class="head"><div><h1>Publicidade nas notícias</h1>
       <p>Programe anúncios para a página inicial de Notícias, as editorias e as matérias.</p></div>
-      <a class="btn" href="/noticias" target="_blank" rel="noopener">Ver portal ↗</a>
+      <a class="btn" href="/noticias" target="_blank" rel="noopener">Ver portal</a>
     </div>
     <div class="card"><div class="head"><h2>Campanhas</h2><button type="button" data-new-ad class="btn pri">Nova campanha</button></div>
       <div data-ad-list class="tbl-wrap"></div></div>
