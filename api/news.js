@@ -11,7 +11,8 @@ import { categories, countClick, editorialList, getArticle, newsHeadlines, popul
 import { escapeHtml, renderArticle, renderError, renderHome, renderHoroscope, renderJobs, renderListing, renderSearch, renderWeatherContent } from '../lib/news-page.js';
 
 const primaryUrl = 'https://radiopazfm981.vercel.app';
-const radio = process.env.NEWS_RADIO_URL || primaryUrl;
+const radioDomain = 'radiopazfm98.com.br';
+const customHosts = new Set([radioDomain, 'noticias.' + radioDomain]);
 
 function sendHtml(res, html, code = 200) {
   res.setHeader('Cache-Control', code === 200 ? 'public, max-age=0, s-maxage=15, stale-while-revalidate=30' : 'no-store');
@@ -23,7 +24,10 @@ function sendHtml(res, html, code = 200) {
 export default async function handler(req, res) {
   const { mode, slug, category } = req.query;
   const base = portalUrl();
-  const canonicalBase = base.startsWith('/') ? primaryUrl + base : base;
+  const host = req.headers.host?.toLowerCase();
+  const siteOrigin = customHosts.has(host) ? 'https://' + radioDomain : primaryUrl;
+  const canonicalBase = base.startsWith('/') ? new URL(base, siteOrigin).href : base;
+  const radio = process.env.NEWS_RADIO_URL || siteOrigin;
   const noindex = process.env.VERCEL_ENV === 'preview' || !dbReady();
   const options = { radio, canonical: canonicalBase, noindex };
   const available = dbReady();

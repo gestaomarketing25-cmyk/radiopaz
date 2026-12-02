@@ -4,6 +4,7 @@
   "outputDirectory": "dist",
   "crons": [{ "path": "/noticias/editoria/horoscopo", "schedule": "0 3 * * *" }],
   "rewrites": [
+    { "source": "/admin", "destination": "/admin.html" },
     { "source": "/", "has": [{ "type": "host", "value": "noticias\\..+" }], "destination": "/api/news?mode=home" },
     { "source": "/noticias", "destination": "/api/news?mode=home" },
     { "source": "/noticias/planaltina", "destination": "/api/news?mode=listing&slug=planaltina" },
