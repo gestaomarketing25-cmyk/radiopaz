@@ -2,9 +2,10 @@ import { dbReady, readBody } from '../lib/redis.js';
 import { activeNewsAds } from '../lib/news-ads.js';
 import { footballPanel } from '../lib/news-football.js';
 import { dailyHoroscope, horoscopePath } from '../lib/news-horoscope.js';
+import { searchPath, searchPortal, searchQuery } from '../lib/news-search.js';
 import { renderFootballData } from '../lib/news-football-page.js';
 import { categories, countClick, editorialList, getArticle, newsHeadlines, popularNews, portalUrl, sortHeadlines, validSlug } from '../lib/news.js';
-import { escapeHtml, renderArticle, renderError, renderHome, renderHoroscope, renderListing } from '../lib/news-page.js';
+import { escapeHtml, renderArticle, renderError, renderHome, renderHoroscope, renderListing, renderSearch } from '../lib/news-page.js';
 
 const primaryUrl = 'https://radiopazfm981.vercel.app';
 const radio = process.env.NEWS_RADIO_URL || primaryUrl;
@@ -34,6 +35,13 @@ export default async function handler(req, res) {
       return res.status(204).end();
     }
     if (req.method !== 'GET' && req.method !== 'HEAD') return res.status(405).end();
+    if (mode === 'search') {
+      const query = searchQuery(req.query.q);
+      const page = Math.min(10_000, Math.max(1, Number.parseInt(req.query.pagina, 10) || 1));
+      const results = await searchPortal(query, page, available);
+      return sendHtml(res, renderSearch({ ...options, ...results, query, noindex: true,
+        canonical: new URL(searchPath, canonicalBase).href }));
+    }
     if (mode === 'futebol') {
       const data = await footballPanel(req.query.competicao);
       return data ? sendHtml(res, renderFootballData(data)) : res.status(404).end();
@@ -88,7 +96,7 @@ export default async function handler(req, res) {
       const [listing, external, football] = available ? await Promise.all([
         editorialList({ category, cityOnly, page }),
         category && page === 1 ? newsHeadlines(category).then(sortHeadlines).catch(() => []) : [],
-        category === 'esportes' && page === 1 ? footballPanel(req.query.competicao).catch(() => null) : null
+        category === 'esportes' && page === 1 ? footballPanel(req.query.competicao).then((view) => ({ ...view, selectedTeam: req.query.time })).catch(() => null) : null
       ]) : [{ items: [], hasMore: false }, [], null];
       if (page > 1 && !listing.items.length) return sendHtml(res, renderError(options), 404);
       const label = category ? categories[category] : cityOnly ? 'Planaltina, Goiás' : 'Últimas notícias';
