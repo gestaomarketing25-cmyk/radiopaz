@@ -18,7 +18,7 @@ export function viewNews(root, escape, toast) {
   const e = escape;
   root.innerHTML = `<div class="head"><div><h1>Notícias da Cidade</h1>
     <p>Publique matérias, edite o conteúdo e acompanhe o que os leitores mais acessam.</p></div>
-    <a href="/noticias" target="_blank" rel="noopener" class="btn">Abrir portal ↗</a></div>
+    <a href="/noticias" target="_blank" rel="noopener" class="btn">Abrir portal</a></div>
     <div class="card news-admin" id="news-work">
       <h2>Nova notícia</h2>
       <p class="hint">Importe um PDF editorial com texto selecionável, fotos e metadados de SEO.</p>

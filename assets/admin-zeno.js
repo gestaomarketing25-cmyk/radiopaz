@@ -60,7 +60,7 @@
       <div class="head">
         <div><h1>Audiência Zeno</h1><p>Relatórios importados do streaming da Rádio Paz FM 98.1.</p></div>
         <div class="row">
-          <a class="btn" href="https://tools.zeno.fm/" target="_blank" rel="noopener">Abrir Zeno Tools ↗</a>
+          <a class="btn" href="https://tools.zeno.fm/" target="_blank" rel="noopener">Abrir Zeno Tools</a>
           <button class="btn pri" type="button" data-new>Importar relatório</button>
         </div>
       </div>
@@ -81,7 +81,7 @@
 
     function renderReport(report) {
       if (!report) {
-        display.innerHTML = '<div class="card"><h2>Nenhum relatório neste período</h2><p class="hint">Importe um relatório do Zeno Tools para consultar a audiência aqui. Para ouvintes em tempo real, abra Análises → Ao vivo no Zeno Tools.</p></div>';
+        display.innerHTML = '<div class="card"><h2>Nenhum relatório neste período</h2><p class="hint">Importe um relatório do Zeno Tools para consultar a audiência aqui. Para ouvintes em tempo real, abra a seção Ao vivo em Análises no Zeno Tools.</p></div>';
         return;
       }
       const cards = metrics.filter(([key]) => report.totals[key] != null).map(([key, label], index) =>
@@ -93,7 +93,7 @@
         <div class="card">
           <h2>${periodLabel(report.start + '/' + report.end)}</h2>
           ${cards ? '<div class="kpis">' + cards + '</div>' : ''}
-          <p class="hint form-actions">Fonte Zeno Tools. Importado em ${updated} (horário de Brasília). Para ouvintes em tempo real, consulte Análises → Ao vivo no Zeno Tools.</p>
+          <p class="hint form-actions">Fonte Zeno Tools. Importado em ${updated} (horário de Brasília). Para ouvintes em tempo real, consulte a seção Ao vivo em Análises no Zeno Tools.</p>
         </div>
         ${sections.map(([key, label]) => {
           if (!report.tables[key]?.length) return '';
@@ -145,7 +145,7 @@
       editor.innerHTML = `
         <form class="card grid">
           <div><h2>${report ? 'Editar relatório' : 'Importar relatório'}</h2>
-          <p class="hint">No Zeno Tools, selecione a Rádio Paz e o período em Análises → Streaming. Use o CSV exportado ou cole as colunas com cabeçalho. As métricas do resumo podem ser preenchidas diretamente.</p></div>
+          <p class="hint">No Zeno Tools, selecione a Rádio Paz e o período na seção Streaming em Análises. Use o CSV exportado ou cole as colunas com cabeçalho. As métricas do resumo podem ser preenchidas diretamente.</p></div>
           <div class="two">
             <label class="f">Início<input class="inp" name="start" type="date" required ${report ? 'readonly' : ''}></label>
             <label class="f">Fim<input class="inp" name="end" type="date" required ${report ? 'readonly' : ''}></label>
