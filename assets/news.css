@@ -14,7 +14,7 @@ h1,h2,h3{font-family:var(--display);line-height:1.1;letter-spacing:-.035em}
 .mast-inner{display:flex;justify-content:space-between;align-items:center;gap:28px;min-height:104px}
 .brand{display:inline-flex;align-items:center;gap:14px}
 .brand strong{display:block;font:850 clamp(1.3rem,3vw,2.06rem)/1.02 var(--display);letter-spacing:-.04em}
-.brand small{color:#bcd2ef;font-size:.75rem}
+.brand small{display:block;margin-top:4px;color:#bcd2ef;font:750 clamp(1rem,1.8vw,1.25rem)/1.16 var(--display)}
 .live{border:1px solid #35537d;border-radius:100px;padding:9px 15px;font-weight:750;white-space:nowrap;font-size:.88rem}
 .live span{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--orange);margin-right:6px;box-shadow:0 0 0 4px #ff690f2c}
 .editors{border-top:1px solid #2b4061;display:flex;gap:24px;overflow:auto;scrollbar-width:thin;padding:13px 0;font-size:.88rem;font-weight:700;white-space:nowrap;color:#e1ecfd}
