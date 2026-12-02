@@ -64,6 +64,12 @@
     import('./admin-news-ads.js').then(({ viewNewsAds }) => {
       if (work.contains(marker)) viewNewsAds(marker, { admin: R.admin, escape: esc, upload, toast });
     }).catch(() => { if (work.contains(marker)) marker.textContent = 'Não foi possível abrir as campanhas.'; });
+  }, vagas: () => {
+    const marker = document.createElement('div');
+    work.append(marker);
+    import('./admin-news-jobs.js').then(({ viewNewsJobs }) => {
+      if (work.contains(marker)) viewNewsJobs(marker, { admin: R.admin, escape: esc, upload, toast });
+    }).catch(() => { if (work.contains(marker)) marker.textContent = 'Não foi possível abrir o painel de vagas.'; });
   }, programacao: viewSchedule, musicas: viewMusic, ajustes: viewSettings };
   function route() {
     const v = views[location.hash.slice(1)] ? location.hash.slice(1) : 'relatorios';

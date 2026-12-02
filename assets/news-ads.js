@@ -16,6 +16,37 @@ let requested = '';
 let lastDraw = '';
 let revision = 0;
 
+function recordAd(event, display) {
+  const exposure = event === 'clicks' ? globalThis.crypto?.randomUUID?.() : display?.exposure;
+  if (!exposure) return;
+  fetch('/api/news?mode=ad-event', {
+    method: 'POST', keepalive: true, headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ campaign: display.campaign.id, exposure, event })
+  }).catch(() => {});
+}
+
+function measureExposure(slot) {
+  clearTimeout(slot.timer);
+  slot.timer = null;
+  const display = slot.current;
+  if (!display || display.counted || !slot.inView || document.visibilityState !== 'visible' ||
+      slot.visual.classList.contains('is-fading')) return;
+  slot.timer = setTimeout(() => {
+    if (slot.current !== display || !slot.inView || document.visibilityState !== 'visible' ||
+        slot.visual.classList.contains('is-fading')) return;
+    display.counted = true;
+    recordAd('impressions', display);
+  }, 1000);
+}
+
+const observer = 'IntersectionObserver' in window ? new IntersectionObserver((entries) => {
+  for (const entry of entries) {
+    const slot = slots.find(({ visual }) => visual === entry.target);
+    slot.inView = entry.isIntersecting && entry.intersectionRatio >= 0.5;
+    measureExposure(slot);
+  }
+}, { threshold: [0, 0.5] }) : null;
+
 const currentTime = () => new Date(clockOffset + performance.now());
 const activeCampaigns = () => campaigns.filter((campaign) => adIsOnAir(campaign, currentTime()));
 
@@ -95,6 +126,9 @@ function clearSlot(slot) {
   slot.visual.replaceChildren();
   slot.visual.classList.remove('is-fading');
   slot.current = null;
+  slot.inView = false;
+  clearTimeout(slot.timer);
+  observer?.unobserve(slot.visual);
 }
 
 async function showPlan(plan, version) {
@@ -107,7 +141,10 @@ async function showPlan(plan, version) {
   const canFade = !reducedMotion.matches;
   const hasOutgoing = changes.some(({ slot }) => slot.current);
   if (canFade && hasOutgoing) {
-    changes.forEach(({ slot }) => slot.visual.classList.add('is-fading'));
+    changes.forEach(({ slot }) => {
+      slot.visual.classList.add('is-fading');
+      measureExposure(slot);
+    });
     await new Promise((resolve) => setTimeout(resolve, 290));
   }
   if (version !== revision) return;
@@ -120,9 +157,17 @@ async function showPlan(plan, version) {
     const creative = creatives[index];
     if (!creative || !activeIds.has(next.campaign.id)) return;
     slot.visual.replaceChildren(creative);
-    slot.current = next;
+    const display = { ...next, exposure: globalThis.crypto?.randomUUID?.() };
+    slot.current = display;
+    if (creative instanceof HTMLAnchorElement) {
+      creative.addEventListener('click', () => recordAd('clicks', display));
+      creative.addEventListener('auxclick', (event) => {
+        if (event.button === 1) recordAd('clicks', display);
+      });
+    }
     if (canFade && hasOutgoing) slot.visual.classList.add('is-fading');
     slot.element.hidden = false;
+    observer?.observe(slot.visual);
     if (slot === slots[0]) {
       try { localStorage.setItem(topCampaignKey, next.campaign.id); } catch {}
     }
@@ -130,7 +175,10 @@ async function showPlan(plan, version) {
 
   if (canFade && hasOutgoing) {
     requestAnimationFrame(() => requestAnimationFrame(() => {
-      if (version === revision) changes.forEach(({ slot }) => slot.visual.classList.remove('is-fading'));
+      if (version === revision) changes.forEach(({ slot }) => {
+        slot.visual.classList.remove('is-fading');
+        measureExposure(slot);
+      });
     }));
   }
 }
@@ -186,6 +234,7 @@ if (slots.length) {
   setInterval(refresh, 15_000);
   setInterval(render, 1000);
   document.addEventListener('visibilitychange', () => {
+    slots.forEach(measureExposure);
     if (document.visibilityState === 'visible') refresh();
   });
 }

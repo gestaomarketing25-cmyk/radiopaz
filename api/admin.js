@@ -1,6 +1,8 @@
 // POST /api/admin — tudo que o painel faz. Senha na variável ADMIN_PASSWORD (Vercel > Settings > Environment Variables).
 import crypto from 'node:crypto';
 import { getArticle, newsroom, saveArticle } from '../lib/news.js';
+import { jobStatus, listJobs, NewsJobError, saveJob } from '../lib/news-jobs.js';
+import { adPerformance } from '../lib/news-ad-metrics.js';
 import { listNewsAds, NewsAdError, putNewsAd } from '../lib/news-ads.js';
 import { ZENO_REPORTS, parseZenoReport, zenoPeriodKey } from '../lib/zeno.js';
 import { dbReady, redis, pipeline, getJSON, setJSON, readBody, lastDays, ranking, clip } from '../lib/redis.js';
@@ -47,11 +49,24 @@ export default async function handler(req, res) {
         return res.json({ url: '/api/img?id=' + id });
       }
 
+      case 'newsAdStats': return res.json(await adPerformance(b.data?.days));
       case 'newsAdsList': return res.json({ campaigns: await listNewsAds() });
       case 'newsAdSave': {
         try { return res.json({ campaign: await putNewsAd(b.data || {}) }); }
         catch (error) {
           if (error instanceof NewsAdError) return res.status(error.status).json({ error: error.message });
+          throw error;
+        }
+      }
+
+      case 'newsJobsList':
+        return res.json({ jobs: (await listJobs(true)).map((job) => ({ ...job, status: jobStatus(job) })) });
+      case 'newsJobSave': {
+        try {
+          const job = await saveJob(b.data || {});
+          return res.json({ job: { ...job, status: jobStatus(job) } });
+        } catch (error) {
+          if (error instanceof NewsJobError) return res.status(error.status).json({ error: error.message });
           throw error;
         }
       }
