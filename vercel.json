@@ -11,6 +11,8 @@
     { "source": "/noticias/editoria/:category", "destination": "/api/news?mode=listing&category=:category" },
     { "source": "/noticias/sitemap.xml", "destination": "/api/news?mode=sitemap" },
     { "source": "/noticias/busca", "destination": "/api/news?mode=search" },
+    { "source": "/noticias/vagas", "destination": "/api/news?mode=jobs" },
+    { "source": "/noticias/vagas/:slug", "destination": "/api/news?mode=job&slug=:slug" },
     { "source": "/noticias/:slug", "destination": "/api/news?mode=article&slug=:slug" },
     { "source": "/api/news-ads", "destination": "/api/news?mode=ads" },
     { "source": "/api/news-click", "destination": "/api/news?mode=click" },
