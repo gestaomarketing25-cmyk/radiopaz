@@ -53,7 +53,7 @@ export default async function handler(req, res) {
       const forecast = await weatherForecast(location);
       if (!forecast) return res.status(503).end();
       res.setHeader('Content-Type', 'text/html; charset=utf-8');
-      return res.send(renderWeatherContent(forecast, 'Na sua localização'));
+      return res.send(renderWeatherContent(forecast, 'Sua região'));
     }
     if (req.method !== 'GET' && req.method !== 'HEAD') return res.status(405).end();
     if (mode === 'jobs') {
