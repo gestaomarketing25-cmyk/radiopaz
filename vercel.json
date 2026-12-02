@@ -2,6 +2,7 @@
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "buildCommand": "npm run build",
   "outputDirectory": "dist",
+  "crons": [{ "path": "/noticias/editoria/horoscopo", "schedule": "0 3 * * *" }],
   "rewrites": [
     { "source": "/", "has": [{ "type": "host", "value": "noticias\\..+" }], "destination": "/api/news?mode=home" },
     { "source": "/noticias", "destination": "/api/news?mode=home" },

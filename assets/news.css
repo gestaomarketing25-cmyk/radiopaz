@@ -178,3 +178,33 @@ figcaption{font-size:.83rem;color:var(--muted);margin-top:8px}
   .football-overview{grid-template-columns:minmax(0,1fr)}
   .football-results{border-left:0;border-top:1px solid var(--line);padding:16px 0 0}
 }
+
+.horoscope-hero{margin:28px 0 18px;padding:clamp(24px,5vw,48px);color:#fff;background:linear-gradient(115deg,var(--night),var(--navy));border-radius:16px}
+.horoscope-hero .kicker{color:#a6eaff}
+.horoscope-hero h1{margin:6px 0 10px}
+.horoscope-hero>p{color:#e1ecfd}
+.horoscope-moon{display:flex;align-items:center;gap:14px;margin-top:24px;padding-top:16px;border-top:1px solid #ffffff45}
+.horoscope-moon-icon{flex:none;color:#a6eaff;font-size:2rem;line-height:1}
+.horoscope-moon p{font-size:.9rem;color:#e1ecfd}
+.horoscope-signs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(112px,100%),1fr));gap:8px;margin:0 0 22px;scroll-margin-top:16px}
+.horoscope-signs a{display:flex;gap:8px;align-items:center;justify-content:center;min-height:44px;padding:7px 10px;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--link);font-size:.87rem;font-weight:750}
+.horoscope-signs a span,.horoscope-symbol{font-family:system-ui,sans-serif}
+.horoscope-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.horoscope-card{display:flex;flex-direction:column;min-width:0;padding:20px;border:1px solid var(--line);border-radius:12px;scroll-margin-top:16px;background:var(--paper)}
+.horoscope-card:target{border-color:var(--royal);box-shadow:0 0 0 2px var(--royal)}
+.horoscope-card header{display:flex;align-items:center;gap:12px;margin-bottom:12px}
+.horoscope-card h2{font-size:1.45rem}
+.horoscope-card header p{font-size:.8rem;margin-top:3px}
+.horoscope-symbol{display:grid;place-items:center;flex:none;width:44px;height:44px;border-radius:50%;color:var(--link);background:var(--surface);font-size:1.45rem}
+.horoscope-focus,.horoscope-luck{font-size:.85rem;color:var(--navy)}
+.horoscope-focus strong,.horoscope-luck strong{margin-right:4px}
+.horoscope-areas{margin:8px 0 16px;flex:1}
+.horoscope-areas div{padding:9px 0;border-bottom:1px solid var(--line)}
+.horoscope-areas dt{font-size:.8rem;font-weight:800}
+.horoscope-areas dd{margin:1px 0 0;font-size:.88rem;color:var(--muted)}
+.horoscope-luck{display:flex;flex-wrap:wrap;gap:4px 12px}
+.horoscope-back,.horoscope-sources a{color:var(--link);text-decoration:underline;text-underline-offset:.2em}
+.horoscope-back{align-self:flex-start;margin-top:14px;font-size:.8rem}
+.horoscope-sources{display:flex;flex-wrap:wrap;gap:4px 16px;margin:20px 0 30px;color:var(--muted);font-size:.8rem}
+@media(max-width:940px){.horoscope-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:580px){.horoscope-grid{grid-template-columns:minmax(0,1fr)}}

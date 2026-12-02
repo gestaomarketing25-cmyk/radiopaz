@@ -1,9 +1,10 @@
 import { dbReady, readBody } from '../lib/redis.js';
 import { activeNewsAds } from '../lib/news-ads.js';
 import { footballPanel } from '../lib/news-football.js';
+import { dailyHoroscope, horoscopePath } from '../lib/news-horoscope.js';
 import { renderFootballData } from '../lib/news-football-page.js';
 import { categories, countClick, editorialList, getArticle, newsHeadlines, popularNews, portalUrl, sortHeadlines, validSlug } from '../lib/news.js';
-import { escapeHtml, renderArticle, renderError, renderHome, renderListing } from '../lib/news-page.js';
+import { escapeHtml, renderArticle, renderError, renderHome, renderHoroscope, renderListing } from '../lib/news-page.js';
 
 const primaryUrl = 'https://radiopazfm981.vercel.app';
 const radio = process.env.NEWS_RADIO_URL || primaryUrl;
@@ -55,7 +56,7 @@ export default async function handler(req, res) {
     }
     if (mode === 'sitemap') {
       if (noindex) return res.status(404).end();
-      const paths = [canonicalBase, ...['/planaltina', '/ultimas', ...Object.keys(categories).map((key) => '/editoria/' + key)].map((path) => new URL('/noticias' + path, canonicalBase).href)];
+      const paths = [canonicalBase, new URL(horoscopePath, canonicalBase).href, ...['/planaltina', '/ultimas', ...Object.keys(categories).map((key) => '/editoria/' + key)].map((path) => new URL('/noticias' + path, canonicalBase).href)];
       for (let page = 1; page <= 100; page += 1) {
         const { items, hasMore } = await editorialList({ page, limit: 80 });
         paths.push(...items.map((item) => new URL('/noticias/' + item.slug, canonicalBase).href));
@@ -71,6 +72,13 @@ export default async function handler(req, res) {
       if (!article) return sendHtml(res, renderError(options, !available), available ? 404 : 503);
       const canonical = new URL('/noticias/' + article.slug, canonicalBase).href;
       return sendHtml(res, renderArticle({ ...options, article, canonical, popular: await popularNews() }));
+    }
+    if (mode === 'listing' && category === 'horoscopo') {
+      const edition = await dailyHoroscope();
+      return sendHtml(res, renderHoroscope({
+        ...options, edition, canonical: new URL(horoscopePath, canonicalBase).href, current: horoscopePath,
+        noindex: process.env.VERCEL_ENV === 'preview'
+      }));
     }
     if (mode === 'listing') {
       if (category && !Object.hasOwn(categories, category)) return sendHtml(res, renderError(options), 404);
