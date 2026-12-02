@@ -44,7 +44,7 @@ export default async function handler(req, res) {
     }
     if (mode === 'futebol') {
       const data = await footballPanel(req.query.competicao);
-      return data ? sendHtml(res, renderFootballData(data)) : res.status(404).end();
+      return data ? sendHtml(res, renderFootballData({ ...data, selectedTeam: req.query.time })) : res.status(404).end();
     }
     if (mode === 'ads') {
       res.setHeader('Cache-Control', 'public, max-age=0, s-maxage=5');

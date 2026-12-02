@@ -171,9 +171,19 @@ figcaption{font-size:.83rem;color:var(--muted);margin-top:8px}
 .football-results h4{margin:0 0 10px}
 .football-results .football-fixtures{max-height:355px;overflow:auto}
 .football-result-count{font-size:.8rem;margin:10px 0}
-.football-filter{display:flex;align-items:center;flex-wrap:wrap;gap:8px;font-size:.85rem;font-weight:700}
-.football-filter[hidden],.football-fixtures [hidden]{display:none}
-.football-filter select{max-width:100%;border:1px solid var(--line);border-radius:6px;padding:6px 10px;font:inherit;color:var(--ink);background:var(--surface)}
+.football-fixtures [hidden]{display:none}
+.football-filter{min-width:0}
+.football-filter summary{display:flex;align-items:center;justify-content:space-between;gap:8px 14px;flex-wrap:wrap;min-height:48px;padding:7px 10px;border:1px solid var(--line);border-radius:8px;background:var(--surface);font-size:.88rem;font-weight:700;cursor:pointer;list-style:none}
+.football-filter summary::-webkit-details-marker{display:none}
+.football-filter summary:hover,.football-team-options a:hover{border-color:var(--royal)}
+.football-filter-label{color:var(--link)}
+.football-team-options{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;list-style:none;max-height:min(390px,50vh);overflow:auto;margin:8px 0 0;padding:3px;scrollbar-width:thin}
+.football-team-options a{display:flex;align-items:center;min-height:52px;height:100%;padding:6px;border:1px solid var(--line);border-radius:7px;font-size:.85rem;line-height:1.2}
+.football-team-options a:focus-visible{outline-offset:-3px}
+.football-team-options a[aria-current=true]{background:var(--surface);border-color:var(--royal);font-weight:750}
+.football-team-options li:first-child{grid-column:1/-1}
+.football-team-options .football-team img,.football-filter summary img{height:auto}
+@media(max-width:400px){.football-team-options{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:760px){
   .football-overview{grid-template-columns:minmax(0,1fr)}
   .football-results{border-left:0;border-top:1px solid var(--line);padding:16px 0 0}
