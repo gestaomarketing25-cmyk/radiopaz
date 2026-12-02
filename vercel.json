@@ -3,9 +3,11 @@
   "buildCommand": "npm run build",
   "outputDirectory": "dist",
   "crons": [{ "path": "/noticias/editoria/horoscopo", "schedule": "0 3 * * *" }],
+  "redirects": [
+    { "source": "/", "has": [{ "type": "host", "value": "noticias.radiopazfm98.com.br" }], "destination": "/noticias", "permanent": false }
+  ],
   "rewrites": [
     { "source": "/admin", "destination": "/admin.html" },
-    { "source": "/", "has": [{ "type": "host", "value": "noticias\\..+" }], "destination": "/api/news?mode=home" },
     { "source": "/noticias", "destination": "/api/news?mode=home" },
     { "source": "/noticias/planaltina", "destination": "/api/news?mode=listing&slug=planaltina" },
     { "source": "/noticias/ultimas", "destination": "/api/news?mode=listing&slug=ultimas" },
