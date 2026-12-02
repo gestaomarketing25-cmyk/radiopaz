@@ -173,6 +173,11 @@ button{font:inherit;color:inherit}
 
 
 .news-widget-link{color:var(--cyan);font-size:13px;font-weight:800;text-underline-offset:3px}
+.news-widget-search{display:flex;gap:8px;margin:0 0 12px}
+.news-widget-search input,.news-widget-search button{min-height:44px;border:1px solid var(--line);border-radius:9px;padding:8px 11px;color:var(--ink);background:var(--card);font:inherit}
+.news-widget-search input{flex:1;min-width:0}
+.news-widget-search button{font-weight:750;cursor:pointer}
+.news-widget-search button:hover{border-color:var(--electric)}
 .news-widget-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,170px),1fr));gap:12px}
 .news-widget-cards>a,.news-widget-cards>p{margin:0;padding:15px;border:1px solid var(--line);border-top:3px solid var(--electric);border-radius:12px;background:var(--card);text-decoration:none}
 .news-widget-cards>p{grid-column:1/-1;color:var(--muted)}
@@ -362,6 +367,10 @@ footer a{color:var(--muted)}
       <section aria-labelledby="h-city-news" id="city-news">
         <div class="h-sec"><h2 id="h-city-news">Notícias <em>da Cidade</em></h2>
           <a class="news-widget-link" href="/noticias">Acessar portal <span aria-hidden="true">→</span></a></div>
+        <form class="news-widget-search" role="search" action="/noticias/busca" method="get">
+          <input type="search" name="q" placeholder="Buscar notícias, signos e futebol" aria-label="Buscar no portal" maxlength="100" required>
+          <button type="submit">Buscar</button>
+        </form>
         <div class="news-widget-cards"><p>Acompanhe as notícias de Planaltina, Goiás, no portal da Rádio Paz.</p></div>
       </section>
 

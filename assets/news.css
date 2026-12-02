@@ -208,3 +208,20 @@ figcaption{font-size:.83rem;color:var(--muted);margin-top:8px}
 .horoscope-sources{display:flex;flex-wrap:wrap;gap:4px 16px;margin:20px 0 30px;color:var(--muted);font-size:.8rem}
 @media(max-width:940px){.horoscope-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:580px){.horoscope-grid{grid-template-columns:minmax(0,1fr)}}
+
+.news-search-form{display:flex;gap:6px;flex:1;max-width:440px;min-width:0}
+.news-search-form input,.news-search-form button{min-height:44px;border-radius:8px;font:inherit}
+.news-search-form input{width:100%;min-width:0;padding:8px 11px;border:1px solid #56749b;color:var(--ink);background:var(--paper)}
+.news-search-form button{padding:8px 13px;border:1px solid #56749b;background:#16396d;color:#fff;font-weight:750;cursor:pointer}
+.news-search-form button:hover{background:#234e90}
+.search-results h1{margin-bottom:12px}
+.search-list{list-style:none;padding:0;margin:20px 0}
+.search-list li{padding:16px 0;border-top:1px solid var(--line)}
+.search-list h2{margin:4px 0;font-size:1.3rem}
+.search-list .muted,.search-pages{font-size:.9rem}
+.search-empty{margin-top:12px}
+@media(max-width:900px){
+  .mast-inner{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;padding-block:12px}
+  .mast-inner .news-search-form{grid-column:1/-1;grid-row:2;max-width:none}
+  .mast-inner .live{justify-self:end}
+}

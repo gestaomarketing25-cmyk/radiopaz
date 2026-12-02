@@ -38,7 +38,7 @@ async function updateTable() {
 }
 
 if (container) {
-  applyTeamFilter();
+  applyTeamFilter(container.querySelector('[data-football-team]')?.value);
   container.addEventListener('change', (event) => {
     if (event.target.matches('[data-football-team]')) applyTeamFilter(event.target.value);
   });
