@@ -10,9 +10,7 @@ import { renderFootballData } from '../lib/news-football-page.js';
 import { categories, countClick, editorialList, getArticle, newsHeadlines, popularNews, portalUrl, sortHeadlines, validSlug } from '../lib/news.js';
 import { escapeHtml, renderArticle, renderError, renderHome, renderHoroscope, renderJobs, renderListing, renderSearch, renderWeatherContent } from '../lib/news-page.js';
 
-const primaryUrl = 'https://radiopazfm981.vercel.app';
-const radioDomain = 'radiopazfm98.com.br';
-const customHosts = new Set([radioDomain, 'noticias.' + radioDomain]);
+const siteOrigin = 'https://radiopazfm98.com.br';
 
 function sendHtml(res, html, code = 200) {
   res.setHeader('Cache-Control', code === 200 ? 'public, max-age=0, s-maxage=15, stale-while-revalidate=30' : 'no-store');
@@ -24,9 +22,7 @@ function sendHtml(res, html, code = 200) {
 export default async function handler(req, res) {
   const { mode, slug, category } = req.query;
   const base = portalUrl();
-  const host = req.headers.host?.toLowerCase();
-  const siteOrigin = customHosts.has(host) ? 'https://' + radioDomain : primaryUrl;
-  const canonicalBase = base.startsWith('/') ? new URL(base, siteOrigin).href : base;
+  const canonicalBase = new URL('/noticias', siteOrigin).href;
   const radio = process.env.NEWS_RADIO_URL || siteOrigin;
   const noindex = process.env.VERCEL_ENV === 'preview' || !dbReady();
   const options = { radio, canonical: canonicalBase, noindex };
@@ -99,6 +95,7 @@ export default async function handler(req, res) {
     if (mode === 'sitemap') {
       if (noindex) return res.status(404).end();
       const paths = [canonicalBase, new URL(horoscopePath, canonicalBase).href, new URL(jobsPath, canonicalBase).href, ...['/planaltina', '/ultimas', ...Object.keys(categories).map((key) => '/editoria/' + key)].map((path) => new URL('/noticias' + path, canonicalBase).href)];
+      if (req.query.scope === 'site') paths.unshift(siteOrigin + '/');
       paths.push(...(await listJobs()).map((job) => new URL(jobPath(job), canonicalBase).href));
       for (let page = 1; page <= 100; page += 1) {
         const { items, hasMore } = await editorialList({ page, limit: 80 });
@@ -108,7 +105,7 @@ export default async function handler(req, res) {
       res.setHeader('Content-Type', 'application/xml; charset=utf-8');
       res.setHeader('Cache-Control', 'public, max-age=0, s-maxage=60');
       return res.send('<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'
-        + paths.map((path) => '<url><loc>' + escapeHtml(path) + '</loc></url>').join('') + '</urlset>');
+        + [...new Set(paths)].map((path) => '<url><loc>' + escapeHtml(path) + '</loc></url>').join('') + '</urlset>');
     }
     if (mode === 'article') {
       const article = available ? await getArticle(slug) : null;
