@@ -70,6 +70,12 @@
     import('./admin-news-jobs.js').then(({ viewNewsJobs }) => {
       if (work.contains(marker)) viewNewsJobs(marker, { admin: R.admin, escape: esc, upload, toast });
     }).catch(() => { if (work.contains(marker)) marker.textContent = 'Não foi possível abrir o painel de vagas.'; });
+  }, participacoes: () => {
+    const marker = document.createElement('div');
+    work.append(marker);
+    import('./admin-radio-requests.js').then(({ mountRadioRequests }) => {
+      if (work.contains(marker)) mountRadioRequests(marker, { admin: R.admin, escape: esc });
+    }).catch(() => { if (work.contains(marker)) marker.textContent = 'Não foi possível abrir o histórico.'; });
   }, programacao: viewSchedule, musicas: viewMusic, ajustes: viewSettings };
   function route() {
     const v = views[location.hash.slice(1)] ? location.hash.slice(1) : 'relatorios';

@@ -1,3 +1,4 @@
+import { getRequestAudio, listRequests, storeTranscript } from '../lib/radio-requests.js';
 // POST /api/admin — tudo que o painel faz. Senha na variável ADMIN_PASSWORD (Vercel > Settings > Environment Variables).
 import crypto from 'node:crypto';
 import { getArticle, newsroom, saveArticle } from '../lib/news.js';
@@ -48,6 +49,15 @@ export default async function handler(req, res) {
         await redis('SET', 'img:' + id, data);
         return res.json({ url: '/api/img?id=' + id });
       }
+
+      case 'radioRequests':
+        return res.json(await listRequests(b.data?.type, Math.min(10000, Math.max(1, Number.parseInt(b.data?.page, 10) || 1))));
+      case 'radioRequestAudio': {
+        const result = await getRequestAudio(b.data?.id);
+        return result.audio ? res.json(result) : res.status(404).json({ error: 'Áudio indisponível.' });
+      }
+      case 'radioRequestTranscript':
+        return (await storeTranscript(b.data?.id, b.data?.text)) ? res.json({ ok: true }) : res.status(400).json({ error: 'Não foi possível salvar a transcrição.' });
 
       case 'newsAdStats': return res.json(await adPerformance(b.data?.days));
       case 'newsAdsList': return res.json({ campaigns: await listNewsAds() });

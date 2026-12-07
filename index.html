@@ -48,7 +48,7 @@
   --player-h:84px;
 }
 *{box-sizing:border-box}
-[hidden]{display:none!important}
+.studio-request [hidden],[data-ranking-empty][hidden]{display:none!important}
 html,body{margin:0}
 body{
   background:var(--navy-950);
@@ -335,6 +335,30 @@ footer a{color:var(--muted)}
 }
 @media (max-width:359px){ .mbar .wa span{display:none} .mbar .wa{padding:10px} }
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+[hidden]{display:none!important}
+.studio-request{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:clamp(14px,2.5vw,22px)}
+.studio-request summary{cursor:pointer;font:800 clamp(17px,2vw,22px)/1.25 var(--f-display)}
+.studio-request form{margin-top:16px;display:grid;gap:12px}
+.studio-request fieldset{border:0;padding:0;margin:0;display:flex;flex-wrap:wrap;gap:10px 18px}
+.studio-request legend{margin-bottom:7px;font-weight:750}
+.studio-request input[type=radio]{accent-color:var(--electric)}
+.studio-request label:has(input:not([type=radio])),.studio-request label:has(textarea){display:grid;gap:4px;font-size:14px;font-weight:700}
+.studio-request input:not([type=radio]),.studio-request textarea{width:100%;min-width:0;padding:10px;border:1px solid var(--line);border-radius:8px;background:var(--navy-950);color:var(--ink);font:inherit}
+.studio-request input::placeholder,.studio-request textarea::placeholder{color:var(--muted)}
+.request-fields{display:grid;gap:9px}
+.request-pair{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:9px}
+.request-actions{display:flex;align-items:center;flex-wrap:wrap;gap:8px}
+.studio-request button{min-height:42px;border:1px solid var(--line);border-radius:8px;padding:7px 11px;background:var(--navy-950);color:var(--ink);font:inherit;font-weight:750;cursor:pointer}
+.studio-request button[type=submit]{justify-self:start;background:#124b96;border-color:#124b96;color:white}
+.studio-request button:disabled{opacity:.6;cursor:wait}
+.studio-request audio{max-width:100%;width:270px}
+.studio-request a{color:var(--cyan);font-weight:750}
+.request-status{margin:0;color:var(--muted)}
+.request-status:empty{display:none}
+.request-count{margin:0;padding:0;list-style:none}
+.request-count li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:3px 9px;padding:8px 0;border-bottom:1px solid var(--line)}
+.request-count small,.request-count li>span{color:var(--muted)}
+.request-count small{grid-row:2}
 </style>
 </head>
 <body>
@@ -362,6 +386,36 @@ footer a{color:var(--muted)}
       <section aria-labelledby="h-promo" id="promoSec" hidden>
         <div class="h-sec"><h2 id="h-promo">Promoções <em>no ar</em></h2><span id="promoTag"></span></div>
         <div class="promos" id="promos"></div>
+      </section>
+
+      <section aria-label="Participação dos ouvintes">
+        <details class="studio-request" id="participe">
+          <summary>Pedir música ou mandar um alô</summary>
+          <form id="radio-request">
+            <fieldset><legend>Como você quer participar?</legend>
+              <label><input type="radio" name="type" value="musica" checked> Pedido de música</label>
+              <label><input type="radio" name="type" value="alo"> Alô na rádio</label>
+            </fieldset>
+            <label>Seu nome<input name="name" maxlength="80" autocomplete="given-name" required></label>
+            <div class="request-fields" data-song-fields>
+              <div class="request-pair">
+                <label>Nome da música<input name="title" maxlength="120" required></label>
+                <label>Artista (opcional)<input name="artist" maxlength="100"></label>
+              </div>
+              <a data-youtube-search target="_blank" rel="noopener" hidden>Procurar música no YouTube</a>
+              <label>Link do vídeo no YouTube (opcional)<input name="youtube" type="url" maxlength="400" placeholder="https://www.youtube.com/watch?v=…"></label>
+            </div>
+            <label>Sua mensagem<textarea name="message" rows="2" maxlength="700" placeholder="Escreva um recado ou grave um áudio"></textarea></label>
+            <div class="request-actions">
+              <button type="button" data-record>Gravar áudio</button>
+              <button type="button" data-remove-recording hidden>Remover áudio</button>
+              <audio controls preload="none" data-recording-preview hidden aria-label="Prévia do áudio gravado"></audio>
+            </div>
+            <p class="request-status" role="status" data-request-status></p>
+            <button type="submit">Enviar ao estúdio</button>
+          </form>
+          <noscript>Ative o JavaScript para enviar seu pedido ou alô.</noscript>
+        </details>
       </section>
 
       <section aria-labelledby="h-city-news" id="city-news">
@@ -410,8 +464,14 @@ footer a{color:var(--muted)}
         </div>
       </div>
 
+      <section class="top" aria-labelledby="h-requests-ranking">
+        <div class="h-sec"><h2 id="h-requests-ranking">Mais <em>pedidas</em></h2></div>
+        <p class="request-status" data-ranking-empty>Os pedidos dos últimos 7 dias aparecem aqui.</p>
+        <ol class="request-count" data-request-ranking></ol>
+      </section>
+
       <section class="top" aria-labelledby="h-top">
-        <div class="h-sec"><h2 id="h-top">Mais <em>pedidas</em></h2><span id="topTag"></span></div>
+        <div class="h-sec"><h2 id="h-top">Mais <em>tocadas</em></h2><span id="topTag"></span></div>
         <ol id="topSongs"></ol>
       </section>
     </aside>
@@ -477,5 +537,6 @@ footer a{color:var(--muted)}
 <script src="assets/core.js"></script>
 <script src="assets/site.js"></script>
 <script src="/assets/news-widget.js" defer></script>
+<script src="/assets/radio-requests.js" type="module"></script>
 </body>
 </html>
