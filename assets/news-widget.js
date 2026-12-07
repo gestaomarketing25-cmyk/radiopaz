@@ -12,6 +12,8 @@
     cards.replaceChildren(...items.map((item) => {
       const a = document.createElement('a');
       a.href = item.url;
+      a.target = '_blank';
+      a.rel = 'noopener';
       const category = document.createElement('small');
       category.textContent = item.category;
       const title = document.createElement('strong');
