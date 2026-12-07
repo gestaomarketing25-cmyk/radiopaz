@@ -349,6 +349,14 @@ footer a{color:var(--muted)}
 .request-pair{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:9px}
 .request-actions{display:flex;align-items:center;flex-wrap:wrap;gap:8px}
 .studio-request button{min-height:42px;border:1px solid var(--line);border-radius:8px;padding:7px 11px;background:var(--navy-950);color:var(--ink);font:inherit;font-weight:750;cursor:pointer}
+.studio-request .request-mic{display:grid;place-items:center;flex:none;width:46px;height:46px;min-height:46px;padding:0;border:0;border-radius:50%;background:#117a57;color:#fff;touch-action:none;user-select:none;-webkit-touch-callout:none}
+.studio-request .request-mic:hover{background:#096447}
+.studio-request .request-mic[data-recording]{background:#b82a37}
+.request-mic:focus-visible{outline:3px solid var(--electric);outline-offset:3px}
+.request-mic-icon{position:relative;width:14px;height:16px;border:2px solid currentColor;border-top:0;border-radius:0 0 8px 8px;margin-top:4px}
+.request-mic-icon::before{content:"";position:absolute;width:6px;height:13px;left:2px;top:-4px;border-radius:5px;background:currentColor}
+.request-mic-icon::after{content:"";position:absolute;width:2px;height:4px;left:4px;bottom:-5px;background:currentColor}
+.request-mic-hint{color:var(--muted);font-size:14px}
 .studio-request button[type=submit]{justify-self:start;background:#124b96;border-color:#124b96;color:white}
 .studio-request button:disabled{opacity:.6;cursor:wait}
 .studio-request audio{max-width:100%;width:270px}
@@ -407,7 +415,10 @@ footer a{color:var(--muted)}
             </div>
             <label>Sua mensagem<textarea name="message" rows="2" maxlength="700" placeholder="Escreva um recado ou grave um áudio"></textarea></label>
             <div class="request-actions">
-              <button type="button" data-record>Gravar áudio</button>
+              <button type="button" class="request-mic" data-record aria-label="Gravar áudio" aria-describedby="request-mic-hint">
+                <span class="request-mic-icon" aria-hidden="true"></span>
+              </button>
+              <span class="request-mic-hint" id="request-mic-hint" data-record-hint>Segure para gravar</span>
               <button type="button" data-remove-recording hidden>Remover áudio</button>
               <audio controls preload="none" data-recording-preview hidden aria-label="Prévia do áudio gravado"></audio>
             </div>

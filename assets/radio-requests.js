@@ -3,12 +3,13 @@ const songFields = form.querySelector('[data-song-fields]');
 const youtube = form.querySelector('[data-youtube-search]');
 const status = form.querySelector('[data-request-status]');
 const record = form.querySelector('[data-record]');
+const recordHint = form.querySelector('[data-record-hint]');
 const remove = form.querySelector('[data-remove-recording]');
 const preview = form.querySelector('[data-recording-preview]');
 const submit = form.querySelector('[type=submit]');
-let recording;
+let capture;
+let pointerReleasedAt = -Infinity;
 let clip;
-let timer;
 let previewUrl;
 let id;
 
@@ -44,28 +45,58 @@ function encodeAudio(blob) {
   });
 }
 
-record.addEventListener('click', async () => {
-  if (recording?.state === 'recording') return recording.stop();
+function finishCapture(session) {
+  clearTimeout(session.timer);
+  session.microphone?.getTracks().forEach((track) => track.stop());
+  if (capture !== session) return;
+  capture = null;
+  submit.disabled = false;
+  remove.disabled = false;
+  record.removeAttribute('data-recording');
+  record.setAttribute('aria-label', 'Gravar áudio');
+  recordHint.textContent = 'Segure para gravar';
+}
+
+function releaseCapture(session) {
+  if (!session || !session.held) return;
+  session.held = false;
+  if (session.recorder?.state === 'recording') session.recorder.stop();
+}
+
+async function startCapture(input, key) {
+  if (capture || record.disabled) return;
   if (!navigator.mediaDevices?.getUserMedia || !window.MediaRecorder) {
     return announce('A gravação está indisponível neste navegador. Envie sua mensagem escrita.');
   }
-  record.disabled = true;
+  const session = { input, key, held: true };
+  capture = session;
   submit.disabled = true;
-  let microphone;
+  remove.disabled = true;
+  announce('Preparando o microfone…');
   try {
-    microphone = await navigator.mediaDevices.getUserMedia({ audio: true });
+    session.microphone = await navigator.mediaDevices.getUserMedia({ audio: true });
+    if (!session.held) {
+      finishCapture(session);
+      return announce('Microfone liberado. Segure novamente para gravar.');
+    }
+
     const format = ['audio/webm;codecs=opus', 'audio/mp4', 'audio/ogg;codecs=opus']
       .find((type) => MediaRecorder.isTypeSupported(type));
-    recording = new MediaRecorder(microphone, { ...(format ? { mimeType: format } : {}), audioBitsPerSecond: 48000 });
+    const recorder = new MediaRecorder(session.microphone, { ...(format ? { mimeType: format } : {}), audioBitsPerSecond: 48000 });
+    session.recorder = recorder;
     const chunks = [];
-    recording.ondataavailable = (event) => { if (event.data.size) chunks.push(event.data); };
-    recording.onstop = () => {
-      clearTimeout(timer);
-      microphone.getTracks().forEach((track) => track.stop());
-      record.textContent = 'Gravar áudio';
-      submit.disabled = false;
-      if (!chunks.length) return announce('Nenhum áudio foi capturado. Tente novamente.');
-      const blob = new Blob(chunks, { type: (chunks[0].type || recording.mimeType).split(';')[0] });
+    recorder.ondataavailable = (event) => { if (event.data.size) chunks.push(event.data); };
+    recorder.onerror = () => {
+      finishCapture(session);
+      announce('A gravação foi interrompida. Tente novamente.');
+    };
+    recorder.onstop = () => {
+      if (capture !== session) return;
+      finishCapture(session);
+      if (!chunks.length || performance.now() - session.started < 250) {
+        return announce('Segure o microfone por mais tempo para gravar.');
+      }
+      const blob = new Blob(chunks, { type: (chunks[0].type || recorder.mimeType).split(';')[0] });
       if (blob.size > 1_340_000) return announce('O áudio ficou muito grande. Grave um trecho mais curto.');
       clearAudio();
       clip = blob;
@@ -76,17 +107,52 @@ record.addEventListener('click', async () => {
       updateFields();
       announce('Áudio pronto para ouvir ou enviar.');
     };
-    recording.start();
-    timer = setTimeout(() => { if (recording.state === 'recording') recording.stop(); }, 40_000);
-    record.textContent = 'Parar gravação';
+    preview.pause();
+    recorder.start();
+    session.started = performance.now();
+    session.timer = setTimeout(() => releaseCapture(session), 40_000);
+    record.setAttribute('data-recording', '');
+    if (input === 'assistive') record.setAttribute('aria-label', 'Parar gravação');
+    recordHint.textContent = input === 'assistive' ? 'Toque para parar' : 'Solte para parar';
     announce('Gravando. Limite de 40 segundos.');
   } catch {
-    microphone?.getTracks().forEach((track) => track.stop());
-    submit.disabled = false;
+    finishCapture(session);
     announce('Não foi possível acessar o microfone. Verifique a permissão ou escreva sua mensagem.');
-  } finally {
-    record.disabled = false;
   }
+}
+
+record.addEventListener('pointerdown', (event) => {
+  if (!event.isPrimary || event.button !== 0 || capture || record.disabled) return;
+  event.preventDefault();
+  record.focus({ preventScroll: true });
+  record.setPointerCapture(event.pointerId);
+  startCapture('pointer', event.pointerId);
+});
+for (const type of ['pointerup', 'pointercancel', 'lostpointercapture']) {
+  record.addEventListener(type, (event) => {
+    if (event.type === 'pointerup') pointerReleasedAt = performance.now();
+    if (capture?.input === 'pointer' && capture.key === event.pointerId) releaseCapture(capture);
+  });
+}
+record.addEventListener('contextmenu', (event) => event.preventDefault());
+record.addEventListener('keydown', (event) => {
+  if (event.key !== ' ' && event.key !== 'Enter') return;
+  event.preventDefault();
+  if (!event.repeat) startCapture('keyboard', event.key);
+});
+record.addEventListener('keyup', (event) => {
+  if (event.key !== ' ' && event.key !== 'Enter') return;
+  event.preventDefault();
+  if (capture?.input === 'keyboard' && capture.key === event.key) releaseCapture(capture);
+});
+record.addEventListener('blur', () => {
+  if (capture?.input === 'keyboard') releaseCapture(capture);
+});
+window.addEventListener('blur', () => releaseCapture(capture));
+record.addEventListener('click', (event) => {
+  if (event.detail !== 0 || event.pointerType || performance.now() - pointerReleasedAt < 500) return;
+  if (capture?.input === 'assistive') releaseCapture(capture);
+  else if (!capture) startCapture('assistive');
 });
 
 remove.addEventListener('click', () => { clearAudio(); announce('Áudio removido.'); });
