@@ -4,6 +4,7 @@ import crypto from 'node:crypto';
 import { getArticle, newsroom, saveArticle } from '../lib/news.js';
 import { jobStatus, listJobs, NewsJobError, saveJob } from '../lib/news-jobs.js';
 import { adPerformance } from '../lib/news-ad-metrics.js';
+import { siteTraffic } from '../lib/site-traffic.js';
 import { listNewsAds, NewsAdError, putNewsAd } from '../lib/news-ads.js';
 import { ZENO_REPORTS, parseZenoReport, zenoPeriodKey } from '../lib/zeno.js';
 import { dbReady, redis, pipeline, getJSON, setJSON, readBody, lastDays, ranking, clip } from '../lib/redis.js';
@@ -121,6 +122,8 @@ export default async function handler(req, res) {
         }
         return res.json({ report });
       }
+
+      case 'siteTraffic': return res.json(await siteTraffic(b.data?.period));
 
       case 'stats': {
         const days = lastDays(Math.min(Math.max(+b.days || 7, 1), 400));
