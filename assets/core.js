@@ -141,8 +141,8 @@
       ranking: s.ranking || { songs: [], artists: [] }
     };
   }
-  function track(kind, id, type, device) {
-    const body = JSON.stringify({ kind, id, type, device });
+  function track(kind, id, type, device, program) {
+    const body = JSON.stringify({ kind, id, type, device, program });
     try {
       if (navigator.sendBeacon && navigator.sendBeacon('/api/track', new Blob([body], { type: 'application/json' }))) return;
     } catch (e) {}
