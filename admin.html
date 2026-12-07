@@ -55,7 +55,7 @@ img{max-width:100%;display:block}
 
 .work{min-width:0;padding:28px max(16px,env(safe-area-inset-right,0px)) 60px 32px}
 .head{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:22px}
-.head h1{font:800 26px/1.1 var(--f-display);font-stretch:110%;margin:0;letter-spacing:-.01em}
+.head h1,.head h2{font:800 26px/1.1 var(--f-display);font-stretch:110%;margin:0;letter-spacing:-.01em}
 .head p{margin:4px 0 0;color:var(--muted)}
 .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
 
@@ -80,8 +80,12 @@ img{max-width:100%;display:block}
 .kpi span{font-size:12px;color:var(--muted)}
 .kpi.hi{background:var(--navy);border-color:var(--navy);color:#fff}
 .kpi.hi small,.kpi.hi span{color:#9FB4EA}
+.traffic-report{margin-bottom:28px}
+.traffic-kpis{grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr))}
+.traffic-coverage{margin:0 0 12px}
+.traffic-report button:disabled{opacity:.55;cursor:default}
 
-.seg{display:inline-flex;background:#fff;border:1px solid var(--line);border-radius:10px;padding:3px}
+.seg{display:inline-flex;flex-wrap:wrap;background:#fff;border:1px solid var(--line);border-radius:10px;padding:3px}
 .seg button{border:0;background:none;padding:6px 12px;border-radius:7px;cursor:pointer;font-weight:600;font-size:12.5px;color:var(--muted)}
 .seg button[aria-pressed="true"]{background:var(--soft);color:var(--navy)}
 

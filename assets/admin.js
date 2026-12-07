@@ -107,13 +107,87 @@
   }
 
   /* ================= RELATÓRIOS ================= */
+  const trafficPeriods = [['24h', '24 horas'], ['7', '7 dias'], ['28', '28 dias'], ['90', '3 meses'], ['365', '1 ano']];
+  const trafficDate = new Intl.DateTimeFormat('pt-BR', { dateStyle: 'short', timeStyle: 'short', timeZone: 'America/Sao_Paulo' });
+  const trafficHour = new Intl.DateTimeFormat('pt-BR', { hour: '2-digit', minute: '2-digit', timeZone: 'America/Sao_Paulo' });
+  let trafficPeriod = '24h';
+
+  async function viewTraffic(section) {
+    section.innerHTML = `
+      <div class="head"><div><h2>Acessos ao site</h2><p>Cada abertura de página conta como um acesso.</p></div>
+        <div class="row"><div class="seg" role="group" aria-label="Período de acessos">
+          ${trafficPeriods.map(([value, label]) => `<button data-window="${value}" aria-pressed="${trafficPeriod === value}">${label}</button>`).join('')}
+        </div><button class="btn" data-refresh>Atualizar</button><button class="btn" data-traffic-csv disabled>Exportar acessos</button></div></div>
+      <div data-traffic-body><p class="hint" role="status">Carregando acessos…</p></div>`;
+    const content = $('[data-traffic-body]', section);
+    const capturedPeriod = trafficPeriod;
+    $$('[data-window]', section).forEach((button) => button.onclick = () => {
+      trafficPeriod = button.dataset.window;
+      viewTraffic(section);
+    });
+    $('[data-refresh]', section).onclick = () => viewTraffic(section);
+    let report;
+    try { report = await R.admin('siteTraffic', { period: capturedPeriod }); }
+    catch {
+      if (section.contains(content)) content.innerHTML = '<p class="offline" role="status">Não foi possível carregar os acessos. Tente atualizar.</p>';
+      return;
+    }
+    if (!section.isConnected || !section.contains(content)) return;
+    const { totals, buckets, firstAt, hourly } = report;
+    const labelDate = (value) => value.split('-').reverse().join('/');
+    const labelHour = (value) => trafficHour.format(new Date(value));
+    const sectionTotal = totals.radio + totals.news;
+    const labelPeriod = trafficPeriods.find(([value]) => value === capturedPeriod)[1];
+    const labelAxis = hourly ? labelHour : (value) => labelDate(value).slice(0, 5);
+    content.innerHTML = `
+      <div class="kpis traffic-kpis">
+        <div class="kpi hi"><small>Acessos totais</small><b>${fmt(sectionTotal)}</b><span>${labelPeriod}</span></div>
+        <div class="kpi"><small>Site da rádio</small><b>${fmt(totals.radio)}</b><span>Página principal e player</span></div>
+        <div class="kpi"><small>Portal Notícias da Cidade</small><b>${fmt(totals.news)}</b><span>Portal, matérias e editorias</span></div>
+      </div>
+      <p class="hint traffic-coverage" role="status">${firstAt ? 'Primeiro acesso registrado em ' + trafficDate.format(firstAt) + ' · horário de Brasília.' : 'A coleta está ativa e aguarda o primeiro acesso registrado.'}</p>
+      ${sectionTotal ? `<div class="card chart"><h2>Acessos por ${hourly ? 'hora' : 'dia'}</h2><div data-traffic-chart></div>
+        <div class="legend"><span><i style="background:var(--electric)"></i>Site da rádio</span><span><i style="background:var(--amber)"></i>Portal de notícias</span></div></div>`
+        : '<div class="card"><p class="hint">Nenhum acesso registrado neste período.</p></div>'}`;
+    const chart = $('[data-traffic-chart]', content);
+    if (chart) drawChart(chart, buckets.map(({ date, radio, news }) => ({ d: date, m: radio, c: news })), {
+      labelDate: labelAxis, title: 'Acessos por ' + (hourly ? 'hora' : 'dia'), series: ['site da rádio', 'portal de notícias']
+    });
+    const exportButton = $('[data-traffic-csv]', section);
+    exportButton.disabled = !firstAt;
+    exportButton.onclick = () => downloadReport('radio-paz-acessos.csv', [
+      ['período (Brasília)', 'site da rádio', 'portal de notícias', 'total'],
+      ...buckets.map(({ date, radio, news }) => [
+        hourly ? trafficDate.format(new Date(date)) : labelDate(date), radio, news, radio + news
+      ])
+    ]);
+  }
+
+  function downloadReport(filename, rows) {
+    const csv = '\uFEFF' + rows.map((row) => row.map((value) => `"${String(value).replace(/"/g, '""')}"`).join(';')).join('\n');
+    const url = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }));
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = filename;
+    link.click();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  }
+
   let period = 7;
-  async function viewReports() {
-    work.innerHTML = '<div class="head"><div><h1>Relatórios</h1><p>Carregando números…</p></div></div>';
+  function viewReports() {
+    work.innerHTML = `<div class="head"><div><h1>Relatórios</h1><p>Acompanhe os acessos ao site e o desempenho dos anúncios.</p></div></div>
+      <section class="traffic-report" aria-label="Acessos ao site"></section><section class="ad-report" aria-label="Publicidade e promoções"></section>`;
+    viewTraffic($('.traffic-report', work));
+    viewAdReports($('.ad-report', work));
+  }
+
+  async function viewAdReports(section) {
+    section.innerHTML = '<p class="hint" role="status">Carregando anúncios e promoções…</p>';
+    const loading = section.firstElementChild;
     let days;
     try { days = (await R.admin('stats', null, { days: period || 365 })).days; }
-    catch (e) { if (work.dataset.view === 'relatorios') work.innerHTML = `<div class="offline">${esc(e.message)}</div>`; return; }
-    if (work.dataset.view !== 'relatorios') return;
+    catch (e) { if (section.contains(loading)) section.innerHTML = `<div class="offline">${esc(e.message)}</div>`; return; }
+    if (!section.isConnected || !section.contains(loading)) return;
     const tot = {}; // "b:id" -> {view:{mobile,desktop}, click:{...}}
     const perDay = [];
     Object.entries(days).forEach(([d, fields]) => {
@@ -137,9 +211,9 @@
         <td class="num">${fmt(v)}</td><td class="num"><b>${fmt(c)}</b></td><td class="num">${fmt(t.click.mobile)}</td><td class="num">${fmt(t.click.desktop)}</td><td class="num"><span class="ctr">${pct(c, v)}</span></td></tr>`;
     };
     const thead = (first) => `<thead><tr><th>${first}</th><th class="num">Visualizações</th><th class="num">Cliques</th><th class="num">Celular</th><th class="num">Computador</th><th class="num">Taxa</th></tr></thead>`;
-    work.innerHTML = `
-      <div class="head"><div><h1>Relatórios</h1><p>Quantas pessoas viram e clicaram nos banners e nas promoções.</p></div>
-        <div class="row"><div class="seg" role="group" aria-label="Período">
+    section.innerHTML = `
+      <div class="head"><div><h2>Publicidade e promoções</h2><p>Visualizações e cliques nos banners e nas promoções.</p></div>
+        <div class="row"><div class="seg" role="group" aria-label="Período de publicidade">
           ${[[1, 'Hoje'], [7, '7 dias'], [30, '30 dias'], [0, '1 ano']].map(([v, l]) => `<button data-p="${v}" aria-pressed="${period === v}">${l}</button>`).join('')}
         </div><button class="btn" id="csv">Exportar CSV</button></div></div>
       <div class="kpis">
@@ -155,40 +229,39 @@
           <tbody>${data.banners.map((b) => row('b', b, { img: b.desktop || b.mobile, name: b.name, off: !b.active })).join('') || '<tr><td colspan="6">Nenhum banner cadastrado.</td></tr>'}</tbody></table></div></div>
         <div class="card"><h2>Por promoção</h2><div class="tbl-wrap"><table>${thead('Promoção')}
           <tbody>${data.promos.map((p) => row('p', p, { img: p.image, name: p.title, off: !p.active })).join('') || '<tr><td colspan="6">Nenhuma promoção cadastrada.</td></tr>'}</tbody></table></div></div>
-        <div class="row" style="justify-content:flex-end"><span class="del"><button class="btn sm ghost danger" id="reset">Zerar todas as estatísticas</button></span></div>
+        <div class="row" style="justify-content:flex-end"><span class="del"><button class="btn sm ghost danger" id="reset">Zerar estatísticas de publicidade</button></span></div>
       </div>`;
-    $$('.seg button', work).forEach((b) => b.addEventListener('click', () => { period = +b.dataset.p; viewReports(); }));
-    if (period !== 1) drawChart(perDay.slice(-(period || 30)));
-    $('#csv').addEventListener('click', () => {
+    $$('.seg button', section).forEach((b) => b.addEventListener('click', () => { period = +b.dataset.p; viewAdReports(section); }));
+    if (period !== 1) drawChart($('#chart', section), perDay.slice(-(period || 30)));
+    $('#csv', section).addEventListener('click', () => {
       const names = Object.fromEntries([...data.banners.map((b) => ['b:' + b.id, 'Banner: ' + b.name]), ...data.promos.map((p) => ['p:' + p.id, 'Promoção: ' + p.title])]);
       const rows = [['data', 'item', 'tipo', 'dispositivo', 'quantidade']];
       Object.entries(days).forEach(([d, f]) => Object.entries(f).forEach(([k, n]) => { const [kind, id, type, dev] = k.split(':'); rows.push([d.split('-').reverse().join('/'), names[kind + ':' + id] || id, type === 'click' ? 'clique' : 'visualização', dev === 'mobile' ? 'celular' : 'computador', n]); }));
-      const csv = '﻿' + rows.map((r) => r.map((v) => `"${String(v).replace(/"/g, '""')}"`).join(';')).join('\n');
-      const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv' })); a.download = 'radio-paz-relatorio.csv'; a.click();
+      downloadReport('radio-paz-relatorio.csv', rows);
     });
-    $('#reset').addEventListener('click', () => {
-      const wrap = $('#reset').parentNode;
-      wrap.innerHTML = '<span class="confirm">Apagar todos os números? <button class="btn sm danger" data-yes>Sim, zerar</button><button class="btn sm" data-no>Cancelar</button></span>';
-      wrap.querySelector('[data-yes]').onclick = async () => { try { await R.admin('resetStats'); toast('Estatísticas zeradas.'); } catch (e) { toast(e.message, true); } viewReports(); };
-      wrap.querySelector('[data-no]').onclick = () => viewReports();
+    $('#reset', section).addEventListener('click', () => {
+      const wrap = $('#reset', section).parentNode;
+      wrap.innerHTML = '<span class="confirm">Apagar as estatísticas de banners e promoções? <button class="btn sm danger" data-yes>Sim, zerar</button><button class="btn sm" data-no>Cancelar</button></span>';
+      wrap.querySelector('[data-yes]').onclick = async () => { try { await R.admin('resetStats'); toast('Estatísticas zeradas.'); } catch (e) { toast(e.message, true); } viewAdReports(section); };
+      wrap.querySelector('[data-no]').onclick = () => viewAdReports(section);
     });
   }
-  function drawChart(buckets) {
+  function drawChart(element, buckets, { labelDate = (date) => date.slice(8, 10) + '/' + date.slice(5, 7),
+    title = 'Cliques por dia', series = ['celular', 'computador'] } = {}) {
     const W = 900, H = 220, pad = { l: 36, r: 8, t: 12, b: 28 };
     const max = Math.max(4, ...buckets.map((b) => b.m + b.c));
-    const step = Math.ceil(max / 4 / 5) * 5 || 1, top = step * 4;
+    const step = Math.ceil(max / 4), top = step * 4;
     const iw = W - pad.l - pad.r, ih = H - pad.t - pad.b, bw = iw / buckets.length;
     const y = (v) => pad.t + ih - (v / top) * ih;
-    const lab = (d) => d.slice(8, 10) + '/' + d.slice(5, 7);
-    let s = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Cliques por dia">`;
+    let s = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(title)}">`;
     for (let i = 0; i <= 4; i++) { const v = step * i; s += `<line x1="${pad.l}" x2="${W - pad.r}" y1="${y(v)}" y2="${y(v)}" stroke="#E4EAF6"/><text x="${pad.l - 8}" y="${y(v) + 4}" text-anchor="end" font-size="11" fill="#5D6B93">${v}</text>`; }
     buckets.forEach((b, i) => {
       const x = pad.l + i * bw + bw * 0.18, w = bw * 0.64;
-      s += `<rect x="${x}" y="${y(b.m)}" width="${w}" height="${y(0) - y(b.m)}" rx="2" fill="#036FFE"><title>${lab(b.d)}: ${b.m} no celular</title></rect>`;
-      s += `<rect x="${x}" y="${y(b.m + b.c)}" width="${w}" height="${y(b.m) - y(b.m + b.c)}" rx="2" fill="#FDA019"><title>${lab(b.d)}: ${b.c} no computador</title></rect>`;
-      if ((buckets.length - 1 - i) % (buckets.length > 14 ? 5 : 1) === 0) s += `<text x="${x + w / 2}" y="${H - 8}" text-anchor="middle" font-size="11" fill="#5D6B93">${lab(b.d)}</text>`;
+      s += `<rect x="${x}" y="${y(b.m)}" width="${w}" height="${y(0) - y(b.m)}" rx="2" fill="#036FFE"><title>${esc(labelDate(b.d))}: ${b.m} · ${esc(series[0])}</title></rect>`;
+      s += `<rect x="${x}" y="${y(b.m + b.c)}" width="${w}" height="${y(b.m) - y(b.m + b.c)}" rx="2" fill="#FDA019"><title>${esc(labelDate(b.d))}: ${b.c} · ${esc(series[1])}</title></rect>`;
+      if ((buckets.length - 1 - i) % Math.ceil(buckets.length / 14) === 0) s += `<text x="${x + w / 2}" y="${H - 8}" text-anchor="middle" font-size="11" fill="#5D6B93">${esc(labelDate(b.d))}</text>`;
     });
-    $('#chart').innerHTML = s + '</svg>';
+    element.innerHTML = s + '</svg>';
   }
 
   /* ================= BANNERS ================= */
