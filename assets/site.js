@@ -30,6 +30,12 @@
   const ad = $('#ad'), dots = $('#adDots');
   let banners = [], slideIdx = 0, slideTimer = null, bannerSig = '';
   const seen = new Set();
+  function scheduledBannerProgram() {
+    const now = brasiliaNow();
+    const program = scheduleWindow(state.schedule, now)?.current;
+    const minute = now.getDay() * 1440 + now.getHours() * 60 + now.getMinutes();
+    return program && minute >= program.s && minute < program.e ? program.title : '';
+  }
   function renderBanners() {
     const list = (state.banners || []).filter((b) => b.active && (b.desktop || b.mobile));
     const sig = JSON.stringify(list.map((b) => [b.id, b.desktop, b.mobile, b.link]));
@@ -43,7 +49,7 @@
       el.innerHTML = `<a href="${esc(b.link || '#')}" target="_blank" rel="noopener sponsored" aria-label="${esc(b.name)}">
         <picture><source media="(max-width:900px)" srcset="${esc(b.mobile || b.desktop)}">
         <img src="${esc(b.desktop || b.mobile)}" alt="${esc(b.name)}" loading="${i ? 'lazy' : 'eager'}"></picture></a>`;
-      el.querySelector('a').addEventListener('click', (e) => { if (!b.link) e.preventDefault(); if (!b.sample) track('b', b.id, 'click', device()); });
+      el.querySelector('a').addEventListener('click', (e) => { if (!b.link) e.preventDefault(); if (!b.sample) track('b', b.id, 'click', device(), scheduledBannerProgram()); });
       ad.insertBefore(el, dots);
       if (banners.length > 1) {
         const d = document.createElement('button');

@@ -174,6 +174,70 @@
   }
 
   let period = 7;
+  let hourlyAdvertiser = '';
+  const average = new Intl.NumberFormat('pt-BR', { maximumFractionDigits: 2 });
+  const clockHour = (hour) => String(hour).padStart(2, '0') + ':00';
+  const hourRange = (hour) => clockHour(hour) + ' a ' + clockHour(hour + 1);
+
+  async function viewAdvertiserHours(card, days) {
+    const output = $('[data-hourly-output]', card);
+    let report;
+    try { report = await R.admin('advertiserHours', null, { days }); }
+    catch {
+      if (card.isConnected) output.textContent = 'Não foi possível carregar os cliques por horário.';
+      return;
+    }
+    if (!card.isConnected) return;
+    const names = new Map(data.banners.map(({ id, name }) => [id, name]));
+    for (const { id } of report.clicks) if (!names.has(id)) names.set(id, 'Anunciante removido (' + id + ')');
+    if (!names.has(hourlyAdvertiser)) hourlyAdvertiser = '';
+    const select = $('[data-hourly-advertiser]', card);
+    for (const [id, name] of names) select.add(new Option(name, id));
+    select.value = hourlyAdvertiser;
+    select.disabled = names.size === 0;
+    const download = $('[data-hourly-csv]', card);
+
+    function renderHours() {
+      hourlyAdvertiser = select.value;
+      const buckets = Array.from({ length: 24 }, () => ({ count: 0, mobile: 0, desktop: 0, programs: new Map() }));
+      for (const { id, hour, program, device, count } of report.clicks) {
+        if (hourlyAdvertiser && id !== hourlyAdvertiser) continue;
+        const bucket = buckets[hour];
+        bucket.count += count;
+        bucket[device] += count;
+        const title = program || 'Sem programa identificado';
+        bucket.programs.set(title, (bucket.programs.get(title) || 0) + count);
+      }
+      const total = buckets.reduce((sum, bucket) => sum + bucket.count, 0);
+      const selectedName = names.get(hourlyAdvertiser) || 'Todos os anunciantes';
+      const mean = (count) => average.format(count / report.days);
+      download.disabled = !report.days;
+      if (!report.days) {
+        output.textContent = 'A coleta por horário começa quando o site registrar a primeira visualização ou clique de um banner.';
+        return;
+      }
+      const date = report.first.split('-').reverse().join('/');
+      output.innerHTML = `<p class="hint">${fmt(total)} cliques em ${fmt(report.days)} ${report.days === 1 ? 'dia com coleta' : 'dias com coleta'} no período. A média divide os cliques pelos dias monitorados, incluindo hoje. Histórico por horário desde ${date}.</p>
+        <div class="tbl-wrap"><table>
+          <thead><tr><th>Horário de Brasília</th><th>Programa previsto na grade</th><th class="num">Cliques</th><th class="num">Média diária</th><th class="num">Celular</th><th class="num">Computador</th></tr></thead>
+          <tbody>${buckets.map((bucket, hour) => {
+            const programs = [...bucket.programs].sort((a, b) => b[1] - a[1]);
+            return `<tr><th scope="row">${hourRange(hour)}</th><td>${programs.map(([name, count]) => `${esc(name)} (${fmt(count)})`).join('<br>') || '—'}</td><td class="num"><b>${fmt(bucket.count)}</b></td><td class="num">${mean(bucket.count)}</td><td class="num">${fmt(bucket.mobile)}</td><td class="num">${fmt(bucket.desktop)}</td></tr>`;
+          }).join('')}</tbody>
+        </table></div>`;
+      download.onclick = () => {
+        const plainText = (value) => /^[\s]*[=+@-]/.test(value) ? "'" + value : value;
+        downloadReport('radio-paz-cliques-por-horario.csv', [
+          ['anunciante', 'horário (Brasília)', 'cliques', 'média diária', 'dias com coleta', 'celular', 'computador', 'programas previstos (cliques)'],
+          ...buckets.map((bucket, hour) => [plainText(selectedName), hourRange(hour), bucket.count, mean(bucket.count),
+            report.days, bucket.mobile, bucket.desktop,
+            plainText([...bucket.programs].map(([name, count]) => name + ' (' + count + ')').join(' · '))])
+        ]);
+      };
+    }
+    select.onchange = renderHours;
+    renderHours();
+  }
   function viewReports() {
     work.innerHTML = `<div class="head"><div><h1>Relatórios</h1><p>Acompanhe os acessos ao site e o desempenho dos anúncios.</p></div></div>
       <section class="traffic-report" aria-label="Acessos ao site"></section><section class="ad-report" aria-label="Publicidade e promoções"></section>`;
@@ -227,10 +291,19 @@
           <div class="legend"><span><i style="background:var(--electric)"></i>Celular</span><span><i style="background:var(--amber)"></i>Computador</span></div></div>` : ''}
         <div class="card"><h2>Por anunciante</h2><div class="tbl-wrap"><table>${thead('Banner')}
           <tbody>${data.banners.map((b) => row('b', b, { img: b.desktop || b.mobile, name: b.name, off: !b.active })).join('') || '<tr><td colspan="6">Nenhum banner cadastrado.</td></tr>'}</tbody></table></div></div>
+        <section class="card" data-hourly-card aria-label="Cliques por horário">
+          <div class="row hourly-head"><h2>Cliques por horário</h2>
+            <div class="row"><label for="hourly-advertiser">Anunciante</label>
+              <select class="inp" id="hourly-advertiser" data-hourly-advertiser disabled><option value="">Todos os anunciantes</option></select>
+              <button class="btn" data-hourly-csv disabled>Exportar horários</button></div>
+          </div>
+          <div data-hourly-output aria-live="polite">Carregando cliques por horário…</div>
+        </section>
         <div class="card"><h2>Por promoção</h2><div class="tbl-wrap"><table>${thead('Promoção')}
           <tbody>${data.promos.map((p) => row('p', p, { img: p.image, name: p.title, off: !p.active })).join('') || '<tr><td colspan="6">Nenhuma promoção cadastrada.</td></tr>'}</tbody></table></div></div>
         <div class="row" style="justify-content:flex-end"><span class="del"><button class="btn sm ghost danger" id="reset">Zerar estatísticas de publicidade</button></span></div>
       </div>`;
+    viewAdvertiserHours($('[data-hourly-card]', section), period || 365);
     $$('.seg button', section).forEach((b) => b.addEventListener('click', () => { period = +b.dataset.p; viewAdReports(section); }));
     if (period !== 1) drawChart($('#chart', section), perDay.slice(-(period || 30)));
     $('#csv', section).addEventListener('click', () => {

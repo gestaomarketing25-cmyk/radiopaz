@@ -3,6 +3,7 @@ import { getRequestAudio, listRequests, storeTranscript } from '../lib/radio-req
 import crypto from 'node:crypto';
 import { getArticle, newsroom, saveArticle } from '../lib/news.js';
 import { jobStatus, listJobs, NewsJobError, saveJob } from '../lib/news-jobs.js';
+import { advertiserHours, advertiserHourKeys } from '../lib/advertiser-hours.js';
 import { adPerformance } from '../lib/news-ad-metrics.js';
 import { siteTraffic } from '../lib/site-traffic.js';
 import { listNewsAds, NewsAdError, putNewsAd } from '../lib/news-ads.js';
@@ -132,8 +133,11 @@ export default async function handler(req, res) {
         days.forEach((d, i) => { const r = rows[i] || [], o = {}; for (let k = 0; k < r.length; k += 2) o[r[k]] = Number(r[k + 1]); out[d] = o; });
         return res.json({ days: out });
       }
+      case 'advertiserHours':
+        return res.json(await advertiserHours(lastDays(Math.min(Math.max(Math.floor(+b.days) || 7, 1), 365))));
       case 'resetStats': {
-        const keys = lastDays(400).map((d) => 'st:' + d);
+        const dates = lastDays(400);
+        const keys = [...dates.map((d) => 'st:' + d), ...advertiserHourKeys(dates)];
         for (let i = 0; i < keys.length; i += 100) await redis('DEL', ...keys.slice(i, i + 100));
         return res.json({ ok: true });
       }
