@@ -7,6 +7,7 @@
     { "source": "/", "has": [{ "type": "host", "value": "noticias.radiopazfm98.com.br" }], "destination": "/noticias", "permanent": false }
   ],
   "rewrites": [
+    { "source": "/sitemap.xml", "destination": "/api/news?mode=sitemap&scope=site" },
     { "source": "/admin", "destination": "/admin.html" },
     { "source": "/noticias", "destination": "/api/news?mode=home" },
     { "source": "/noticias/planaltina", "destination": "/api/news?mode=listing&slug=planaltina" },
